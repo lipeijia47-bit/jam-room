@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Jam 年底清账催收台</title>
+<style>
+  :root {
+    --paper: #efe2c6;
+    --paper-deep: #e2cfa7;
+    --paper-dark: #cfb78a;
+    --ink: #2a211b;
+    --ink-soft: #5c4c3e;
+    --red: #b92b24;
+    --red-bright: #cf2f27;
+    --red-faint: rgba(185, 43, 36, 0.14);
+    --blue: #234d7a;
+    --blue-faint: rgba(35, 77, 122, 0.15);
+    --line-blue: rgba(35, 77, 122, 0.22);
+    --line-red: rgba(185, 43, 36, 0.34);
+    --brass: #8c6b32;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 50% 0%, #4d3d30 0%, #2c221b 100%);
+    font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC", serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .desk {
+    width: 100%;
+    max-width: 430px;
+    padding: 10px 8px 18px;
+    position: relative;
+  }
+
+  /* 牛皮纸线装账本主体 */
+  .ledger {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 18% 12%, rgba(255, 250, 236, 0.45), transparent 55%),
+      radial-gradient(ellipse at 85% 88%, rgba(154, 118, 68, 0.22), transparent 55%),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 27px,
+        rgba(130, 99, 60, 0.045) 28px
+      ),
+      linear-gradient(165deg, #f3e8cf 0%, #ead8b5 52%, #e0c99e 100%);
+    border-radius: 4px 10px 10px 4px;
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.48),
+      0 2px 0 #c9b084,
+      0 4px 0 #b89b6d,
+      inset 0 0 28px rgba(122, 87, 45, 0.22),
+      inset 14px 0 18px rgba(92, 62, 30, 0.16);
+    padding: 14px 12px 14px 28px;
+    overflow: hidden;
+    transition: transform 0.08s ease;
+  }
+
+  .ledger.jolt {
+    animation: ledgerJolt 0.16s ease;
+  }
+
+  @keyframes ledgerJolt {
+    0% { transform: translate(0, 0); }
+    30% { transform: translate(-1.5px, 1.5px); }
+    65% { transform: translate(1.2px, -0.8px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* 纸张颗粒质感 */
+  .ledger::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.24;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+
+  /* 左侧线装装订边 */
+  .binding {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 22px;
+    background: linear-gradient(90deg, #b89b6a 0%, #cfb484 55%, rgba(207,180,132,0) 100%);
+    border-right: 1px dashed rgba(94, 65, 34, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: 28px 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .stitch {
+    width: 12px;
+    height: 20px;
+    position: relative;
+  }
+  .stitch::before, .stitch::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #473423;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,240,210,0.25);
+  }
+  .stitch::before { top: 0; }
+  .stitch::after { bottom: 0; }
+  .stitch span {
+    position: absolute;
+    left: 4.5px;
+    top: 3px;
+    width: 2px;
+    height: 14px;
+    background: #8c2f24;
+    border-radius: 1px;
+  }
+
+  /* 顶部账本抬头 */
+  .header {
+    position: relative;
+    border-top: 2.5px double var(--red);
+    border-bottom: 2.5px double var(--red);
+    padding: 8px 4px 9px;
+    margin-bottom: 8px;
+  }
+
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--blue);
+    letter-spacing: 0.4px;
+    margin-bottom: 5px;
+    font-family: "PingFang SC", "Helvetica Neue", monospace;
+  }
+
+  .meta-no {
+    border: 1px solid var(--line-blue);
+    padding: 1px 5px;
+    background: rgba(35, 77, 122, 0.05);
+  }
+
+  .total-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1.5px solid var(--red);
+    color: var(--red);
+    background: rgba(185, 43, 36, 0.07);
+    padding: 1px 7px;
+    font-weight: 700;
+    font-size: 11px;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .total-pill.bump {
+    animation: popBump 0.24s ease;
+  }
+
+  @keyframes popBump {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.16); background: rgba(185, 43, 36, 0.2); }
+    100% { transform: scale(1); }
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.18;
+    letter-spacing: 1.2px;
+    color: var(--ink);
+    font-weight: 900;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+  }
+
+  .title-seal {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--red);
+    color: var(--red);
+    font-size: 11px;
+    line-height: 1.15;
+    font-weight: 900;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    padding: 2px;
+    transform: rotate(-6deg);
+    background: rgba(185, 43, 36, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(185, 43, 36, 0.35);
+    opacity: 0.9;
+  }
+
+  /* 顶部双实时倒计时 */
+  .timers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1.5px solid var(--blue);
+    background: rgba(255, 250, 238, 0.32);
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .timer-box {
+    padding: 7px 6px 6px;
+    text-align: center;
+    position: relative;
+  }
+
+  .timer-box:first-child {
+    border-right: 1px dashed var(--line-blue);
+  }
+
+  .timer-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink-soft);
+    margin-bottom: 3px;
+    font-family: "PingFang SC", sans-serif;
+  }
+
+  .timer-box.urgent .timer-label {
+    color: var(--red);
+  }
+
+  .timer-val {
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--blue);
+    display: inline-block;
+    padding: 1px 6px;
+    border-bottom: 1.5px solid var(--line-blue);
+  }
+
+  .timer-box.urgent .timer-val {
+    color: var(--red);
+    border-bottom-color: var(--line-red);
+    animation: urgentPulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes urgentPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.68; }
+  }
+
+  .timer-sub {
+    font-size: 9.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    font-family: "PingFang SC", sans-serif;
+  }
+
+  /* 账目表头栏 */
+  .ledger-head {
+    display: grid;
+    grid-template-columns: 24px 1fr 74px;
+    border-top: 1.5px solid var(--blue);
+    border-bottom: 1.5px solid var(--blue);
+    background: rgba(35, 77, 122, 0.08);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  .ledger-head span:nth-child(2) {
+    text-align: left;
+    padding-left: 7px;
+    border-left: 1px solid var(--line-blue);
+    border-right: 1px solid var(--line-blue);
+  }
+
+  /* 账目清单行 */
+  .rows {
+    border-bottom: 1.5px solid var(--blue);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px 1fr 74px;
+    border-bottom: 1px solid var(--line-blue);
+    min-height: 76px;
+    transition: background-color 0.15s ease;
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row.flash {
+    background-color: rgba(185, 43, 36, 0.07);
+  }
+
+  .row-num {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    border-right: 1px solid var(--line-blue);
+    padding: 4px 0;
+    background: rgba(35, 77, 122, 0.03);
+  }
+
+  .row-num small {
+    font-size: 9px;
+    opacity: 0.7;
+    margin-top: 2px;
+    font-family: monospace;
+  }
+
+  .row-main {
+    position: relative;
+    padding: 7px 7px 6px;
+    border-right: 1px solid var(--line-blue);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .row-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+
+  .debtor {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.3px;
+  }
+
+  .tag {
+    font-family: "PingFang SC", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 0.5px 5px;
+    border: 1px solid var(--red);
+    color: var(--red);
+    background: rgba(185, 43, 36, 0.06);
+    border-radius: 2px;
+    transform: rotate(-1.5deg);
+    display: inline-block;
+    line-height: 1.45;
+  }
+
+  .tag.blue {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: rgba(35, 77, 122, 0.06);
+    transform: rotate(1.2deg);
+  }
+
+  .desc {
+    font-family: "PingFang SC", sans-serif;
+    font-size: 12px;
+    line-height: 1.38;
+    color: #362a21;
+    position: relative;
+    z-index: 2;
+  }
+
+  .note-line {
+    margin-top: 4px;
+    padding-top: 3px;
+    border-top: 1px dotted rgba(35, 77, 122, 0.28);
+    font-family: "PingFang SC", sans-serif;
+    font-size: 10.5px;
+    color: var(--blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    min-height: 17px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .note-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-count {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: var(--red);
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  /* 印章落点层 */
+  .stamp-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+  }
+
+  .ink-stamp {
+    position: absolute;
+    border: 2px solid var(--red-bright);
+    color: var(--red-bright);
+    font-weight: 900;
+    font-size: 11px;
+    padding: 1px 5px;
+    letter-spacing: 1px;
+    background: rgba(207, 47, 39, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(207, 47, 39, 0.35);
+    border-radius: 2px;
+    mix-blend-mode: multiply;
+    white-space: nowrap;
+    transform-origin: center;
+    animation: stampSlam 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+  }
+
+  .ink-stamp.round {
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.05;
+    padding: 2px;
+  }
+
+  .ink-stamp.faded {
+    opacity: 0.36 !important;
+  }
+
+  @keyframes stampSlam {
+    0% {
+      opacity: 0.15;
+      transform: translate(-50%, -50%) scale(2.15) rotate(var(--rot));
+    }
+    65% {
+      opacity: 0.92;
+      transform: translate(-50%, -50%) scale(0.92) rotate(var(--rot));
+    }
+    100% {
+      opacity: 0.84;
+      transform: translate(-50%, -50%) scale(1) rotate(var(--rot));
+    }
+  }
+
+  /* 右侧印章操作按钮 */
+  .row-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 5px;
+    background: rgba(160, 125, 76, 0.06);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1.5px solid;
+    border-radius: 3px;
+    padding: 5px 2px;
+    font-family: "PingFang SC", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.1;
+    position: relative;
+    transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.1s ease;
+    touch-action: manipulation;
+  }
+
+  .btn-urge {
+    border-color: var(--red);
+    color: #fff8ee;
+    background: linear-gradient(180deg, #c9342c 0%, #a3231d 100%);
+    box-shadow: 0 2px 0 #701511;
+  }
+
+  .btn-urge:active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 0 0 #701511;
+  }
+
+  .btn-note {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: linear-gradient(180deg, #f6edd8 0%, #e5d5b3 100%);
+    box-shadow: 0 2px 0 rgba(35, 77, 122, 0.45);
+  }
+
+  .btn-note:active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 0 0 rgba(35, 77, 122, 0.45);
+    background: rgba(35, 77, 122, 0.12);
+  }
+
+  /* 账房播报条 */
+  .ticker {
+    margin-top: 8px;
+    padding: 5px 8px;
+    border-left: 3px solid var(--red);
+    background: rgba(185, 43, 36, 0.06);
+    font-family: "PingFang SC", sans-serif;
+    font-size: 11.5px;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .summary-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--red);
+    background: rgba(255, 248, 236, 0.7);
+    color: var(--red);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: "PingFang SC", sans-serif;
+  }
+  .summary-btn:active {
+    transform: scale(0.95);
+    background: var(--red-faint);
+  }
+
+  /* 底部区：左抽屉 + 右猫爪章 */
+  .bottom-zone {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 104px;
+    gap: 8px;
+    align-items: end;
+  }
+
+  /* 上锁的远期抽屉 */
+  .drawer {
+    position: relative;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(96, 63, 31, 0.06) 0px,
+        rgba(96, 63, 31, 0.06) 2px,
+        transparent 2px,
+        transparent 9px
+      ),
+      linear-gradient(180deg, #d7bc8f 0%, #c6a572 100%);
+    border: 2px solid #7d5b34;
+    border-radius: 4px;
+    padding: 9px 10px 8px;
+    box-shadow:
+      inset 0 2px 4px rgba(255, 245, 224, 0.4),
+      inset 0 -3px 6px rgba(72, 47, 22, 0.25),
+      0 3px 0 #664928;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .drawer.shake {
+    animation: drawerShake 0.3s ease;
+  }
+
+  @keyframes drawerShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    45% { transform: translateX(4px); }
+    70% { transform: translateX(-2px); }
+  }
+
+  .drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .seal-strip {
+    display: inline-block;
+    font-family: "PingFang SC", sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #fff6e9;
+    background: var(--red);
+    padding: 1px 6px;
+    letter-spacing: 0.6px;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.22);
+  }
+
+  .drawer-handle {
+    width: 34px;
+    height: 8px;
+    border: 2px solid #5e4120;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #b8914f 0%, #7d5c29 100%);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .drawer-body {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .padlock-wrap {
+    flex-shrink: 0;
+    width: 28px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drawer-text {
+    font-family: "PingFang SC", sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #362312;
+    font-weight: 700;
+  }
+
+  .drawer-tip {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--red);
+    font-weight: 700;
+    font-family: "PingFang SC", sans-serif;
+    min-height: 14px;
+  }
+
+  /* 右下角背过身的猫爪印 */
+  .cat-seal-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: pointer;
+    padding-bottom: 2px;
+  }
+
+  .cat-seal {
+    width: 98px;
+    height: 98px;
+    transform: rotate(-7deg);
+    transition: transform 0.14s ease;
+    filter: drop-shadow(0 1px 0 rgba(255,255,255,0.3));
+  }
+
+  .cat-seal-wrap:active .cat-seal {
+    transform: rotate(-4deg) scale(0.94);
+  }
+
+  .cat-tail {
+    transform-origin: 62px 54px;
+  }
+
+  .cat-seal-wrap.flick .cat-tail {
+    animation: tailFlick 0.45s ease;
+  }
+
+  @keyframes tailFlick {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(22deg); }
+    65% { transform: rotate(-14deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .cat-bubble {
+    position: absolute;
+    top: -18px;
+    right: 2px;
+    background: #fff7e6;
+    border: 1.5px solid var(--red);
+    color: var(--red);
+    font-family: "PingFang SC", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    white-space: nowrap;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    z-index: 6;
+  }
+
+  .cat-bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 漂浮+1红字 */
+  .float-pop {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    color: var(--red-bright);
+    font-family: "PingFang SC", sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    text-shadow: 0 1px 0 #fff7e8;
+    animation: floatUp 0.65s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -34px) scale(1.15); }
+  }
+
+  /* 截图专用催收小结弹窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 17, 12, 0.66);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 80;
+  }
+
+  .modal-mask.open {
+    display: flex;
+  }
+
+  .receipt {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(170deg, #f5ead2 0%, #e7d4ad 100%);
+    border: 2px double var(--red);
+    border-radius: 4px;
+    padding: 16px 15px 14px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    position: relative;
+  }
+
+  .receipt-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--red);
+    border-bottom: 1.5px dashed var(--line-red);
+    padding-bottom: 7px;
+    margin: 0 0 10px;
+  }
+
+  .receipt-stat {
+    font-family: "PingFang SC", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .receipt-stat b {
+    color: var(--red);
+  }
+
+  .receipt-roast {
+    margin: 10px 0 12px;
+    padding: 8px 10px;
+    background: rgba(185, 43, 36, 0.08);
+    border-left: 3px solid var(--red);
+    font-family: "PingFang SC", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .receipt-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--blue);
+  }
+
+  .close-btn {
+    border: 1.5px solid var(--blue);
+    background: #f5ead2;
+    color: var(--blue);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: "PingFang SC", sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="desk">
+  <main class="ledger" id="ledger">
+    <!-- 左侧线装装订线 -->
+    <div class="binding" aria-hidden="true">
+      <div class="stitch"><span></span></div>
+      <div class="stitch"><span></span></div>
+      <div class="stitch"><span></span></div>
+      <div class="stitch"><span></span></div>
+      <div class="stitch"><span></span></div>
+    </div>
+
+    <!-- 抬头 -->
+    <header class="header">
+      <div class="meta-bar">
+        <span class="meta-no">账字第 2026-1229 号 · 记账：Nora</span>
+        <button class="total-pill" id="totalPill" type="button" title="查看催收单">
+          全群已催 <span id="totalCount">0</span> 次
+        </button>
+      </div>
+      <div class="title-row">
+        <h1>Jam 年底清账催收台</h1>
+        <div class="title-seal" aria-hidden="true">
+          <span>清</span><span>账</span><span>专</span><span>用</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 双实时倒计时 -->
+    <section class="timers" aria-label="催收倒计时">
+      <div class="timer-box urgent">
+        <div class="timer-label">距今晚22:00雨夜迷宫开赛</div>
+        <div class="timer-val" id="mazeTimer">00:35:38</div>
+        <div class="timer-sub">Max 别光顾着笑别人</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-label">距明天查岗买纸</div>
+        <div class="timer-val" id="paperTimer">11:35:38</div>
+        <div class="timer-sub">Luna 已截图留底</div>
+      </div>
+    </section>
+
+    <!-- 账本表头 -->
+    <div class="ledger-head">
+      <span>目</span>
+      <span>待清账目与批注</span>
+      <span>盖章催收</span>
+    </div>
+
+    <!-- 五条待清账目 -->
+    <section class="rows" id="rows"></section>
+
+    <!-- 账房实时播报 -->
+    <div class="ticker">
+      <span id="tickerText">印泥已备好，点右边按钮挨个盖章。</span>
+      <button class="summary-btn" id="openReceipt" type="button">出催收单</button>
+    </div>
+
+    <!-- 底部：上锁远期抽屉 + 右下角背过身的猫爪印 -->
+    <section class="bottom-zone">
+      <div class="drawer" id="drawer" role="button" tabindex="0" aria-label="上锁的2031年底远期账抽屉">
+        <div class="drawer-top">
+          <span class="seal-strip">封条 · 远期账抽屉</span>
+          <span class="drawer-handle" aria-hidden="true"></span>
+        </div>
+        <div class="drawer-body">
+          <div class="padlock-wrap" aria-hidden="true">
+            <svg width="26" height="30" viewBox="0 0 26 30" fill="none">
+              <path d="M7 13V9C7 5.686 9.686 3 13 3C16.314 3 19 5.686 19 9V13" stroke="#5b4020" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="3" y="12" width="20" height="15" rx="2.5" fill="#9c7538" stroke="#4f3619" stroke-width="1.8"/>
+              <circle cx="13" cy="18.5" r="2.1" fill="#2e1d0d"/>
+              <path d="M13 20V23.5" stroke="#2e1d0d" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="drawer-text">2031年底远期账：Leo &amp; Mia GTA6剧情赌约</div>
+        </div>
+        <div class="drawer-tip" id="drawerTip">已上锁 · 点一下验封条</div>
+      </div>
+
+      <!-- 右下角背过身的猫爪印 -->
+      <div class="cat-seal-wrap" id="catSeal" role="button" tabindex="0" aria-label="背过身的猫爪印：清白记账，不收肉干">
+        <div class="cat-bubble" id="catBubble">肉干拿走，账照记</div>
+        <svg class="cat-seal" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <!-- 外圈粗糙红印章 -->
+          <circle cx="60" cy="60" r="54" fill="rgba(185,43,36,0.06)" stroke="#b92b24" stroke-width="2.6" stroke-dasharray="14 2 22 1.5 18 2"/>
+          <circle cx="60" cy="60" r="49" fill="none" stroke="#b92b24" stroke-width="1" opacity="0.65"/>
+
+          <!-- 淡淡的猫爪肉垫印记（左上与右上点缀） -->
+          <g fill="#b92b24" opacity="0.24">
+            <ellipse cx="33" cy="34" rx="4.5" ry="5.5" transform="rotate(-18 33 34)"/>
+            <ellipse cx="45" cy="24" rx="4.2" ry="5.5" transform="rotate(-5 45 24)"/>
+            <ellipse cx="75" cy="24" rx="4.2" ry="5.5" transform="rotate(6 75 24)"/>
+            <ellipse cx="87" cy="34" rx="4.5" ry="5.5" transform="rotate(18 87 34)"/>
+          </g>
+
+          <!-- 背过身蹲坐的裁判猫剪影 -->
+          <g fill="#b92b24" opacity="0.92">
+            <!-- 尖耳朵 -->
+            <path d="M46 39L43 26L54 33Z"/>
+            <path d="M74 39L77 26L66 33Z"/>
+            <!-- 圆头 -->
+            <circle cx="60" cy="40" r="12.5"/>
+            <!-- 背影身子（蹲坐微圆，融成大肉垫形状） -->
+            <path d="M44 68C44 54 50 47 60 47C70 47 76 54 76 68C76 74 71 77 60 77C49 77 44 74 44 68Z"/>
+            <!-- 露出一点小爪印轮廓线 -->
+            <path d="M51 75C51 72 55 70 60 70C65 70 69 72 69 75" fill="none" stroke="#efe2c6" stroke-width="1.4" opacity="0.6"/>
+          </g>
+
+          <!-- 会甩动的猫尾巴 -->
+          <path class="cat-tail" d="M69 72C82 72 90 64 87 54C85 48 79 49 79 54" fill="none" stroke="#b92b24" stroke-width="4.4" stroke-linecap="round"/>
+
+          <!-- 底部爪印小肉垫 -->
+          <g fill="#b92b24" opacity="0.9">
+            <circle cx="30" cy="70" r="2.6"/>
+            <circle cx="90" cy="70" r="2.6"/>
+          </g>
+
+          <!-- 印章字样 -->
+          <text x="60" y="92" text-anchor="middle" fill="#b92b24" font-size="11.5" font-weight="900" letter-spacing="0.5">清白记账</text>
+          <text x="60" y="104" text-anchor="middle" fill="#b92b24" font-size="10.5" font-weight="900" letter-spacing="0.5">不收肉干</text>
+        </svg>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 截图用催收小结 -->
+<div class="modal-mask" id="modalMask">
+  <div class="receipt" role="dialog" aria-modal="true">
+    <h2 class="receipt-title">Jam 年底清账催收单</h2>
+    <div class="receipt-stat" id="receiptStat"></div>
+    <div class="receipt-roast" id="receiptRoast"></div>
+    <div class="receipt-foot">
+      <span>记账人：Nora · 猫证清白</span>
+      <button class="close-btn" id="closeReceipt" type="button">继续催账</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // 1. 账目数据（完全贴合群聊事实）
+  const entries = [
+    {
+      id: "leo",
+      num: "壹",
+      name: "Leo",
+      tag: "唱完认罚还在拖",
+      tagBlue: false,
+      desc: "重写不跑题的应援词、明天买纸备好600字佐特道歉信",
+      urgeStamps: ["速重写", "明早买纸", "别开盘口", "退回重交", "催收"],
+      notes: [
+        "四首全夸长椅，原题一个字没沾",
+        "明天查岗买纸，Luna已截图",
+        "认罚歌挺溜，正经作业还没交",
+        "肉干算歪的，六百字一字不能少"
+      ],
+      urges: 0,
+      noted: 0,
+      noteIdx: -1
+    },
+    {
+      id: "coco",
+      num: "贰",
+      name: "Coco",
+      tag: "开投票转移视线",
+      tagBlue: false,
+      desc: "重写不跑题的应援词、迷宫赌局沙包位待开奖",
+      urgeStamps: ["别躲了", "重写作业", "沙包待开", "退回", "盯紧"],
+      notes: [
+        "摇大红花扇子混不过去",
+        "开投票想蒙混？六票照样退回",
+        "应援词重写完再来看沙包位"
+      ],
+      urges: 0,
+      noted: 0,
+      noteIdx: -1
+    },
+    {
+      id: "max",
+      num: "叁",
+      name: "Max",
+      tag: "剩半小时还在笑别人",
+      tagBlue: false,
+      desc: "今晚兑现空洞骑士雨夜迷宫",
+      urgeStamps: ["看表！", "十点开赛", "快上线", "别笑了", "加急"],
+      notes: [
+        "九点二十多了还在笑别人买纸",
+        "雨夜迷宫今晚兑现，休想咕",
+        "倒计时在走，手柄拿出来了吗"
+      ],
+      urges: 0,
+      noted: 0,
+      noteIdx: -1
+    },
+    {
+      id: "grace",
+      num: "肆",
+      name: "Grace",
+      tag: "放水裁判待复议",
+      tagBlue: true,
+      desc: "把动次打次判成livehouse打call",
+      urgeStamps: ["驳回", "待复议", "放水！", "重审", "记过"],
+      notes: [
+        "气氛到位不等于livehouse",
+        "动次打次也敢判过，已记小本本",
+        "裁判放水已备案，等群里复议"
+      ],
+      urges: 0,
+      noted: 0,
+      noteIdx: -1
+    },
+    {
+      id: "luna",
+      num: "伍",
+      name: "Luna",
+      tag: "本人已认账",
+      tagBlue: true,
+      desc: "赔摔坏的秒表",
+      urgeStamps: ["已认账", "记得赔", "留底", "秒表+1"],
+      notes: [
+        "态度最端正，秒表记得补上",
+        "顺便提醒：明天记得去查Leo买纸",
+        "下把长椅还押自己？我先记着"
+      ],
+      urges: 0,
+      noted: 0,
+      noteIdx: -1
+    }
+  ];
+
+  let totalCount = 0;
+
+  // 2. 轻量音效（Web Audio 合成印章敲击/记账笔/铁锁晃动）
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playStampSound(isUrge) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // 低沉印章闷响
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = isUrge ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(isUrge ? 155 : 230, now);
+    osc.frequency.exponentialRampToValueAtTime(isUrge ? 46 : 88, now + 0.09);
+    gain.gain.setValueAtTime(isUrge ? 0.28 : 0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+
+    // 纸面摩擦短噪声
+    const bufSize = Math.floor(ctx.sampleRate * 0.045);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = isUrge ? 900 : 1600;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(isUrge ? 0.18 : 0.12, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    noise.connect(filter).connect(ng).connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function playLockSound() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [0, 0.085].forEach((offset, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(idx ? 780 : 620, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(320, now + offset + 0.06);
+      g.gain.setValueAtTime(0.07, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.065);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.07);
+    });
+  }
+
+  // 3. 实时双倒计时（自动贴合 2026-12-29 21:24 群聊语境，过后也能持续真实跳秒）
+  const realMazeTarget = new Date("2026-12-29T22:00:00+08:00").getTime();
+  const realPaperTarget = new Date("2026-12-30T09:00:00+08:00").getTime();
+  const anchorSceneNow = new Date("2026-12-29T21:24:22+08:00").getTime();
+  const openedAt = Date.now();
+  const useRealClock =
+    openedAt >= new Date("2026-12-29T00:00:00+08:00").getTime() &&
+    openedAt < realMazeTarget;
+
+  const mazeEl = document.getElementById("mazeTimer");
+  const paperEl = document.getElementById("paperTimer");
+
+  function fmtDuration(ms) {
+    if (ms <= 0) return "已到点！";
+    const s = Math.floor(ms / 1000);
+    const h = String(Math.floor(s / 3600)).padStart(2, "0");
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+    const sec = String(s % 60).padStart(2, "0");
+    return `${h}:${m}:${sec}`;
+  }
+
+  function updateTimers() {
+    const now = useRealClock ? Date.now() : anchorSceneNow + (Date.now() - openedAt);
+    mazeEl.textContent = fmtDuration(realMazeTarget - now);
+    paperEl.textContent = fmtDuration(realPaperTarget - now);
+  }
+  updateTimers();
+  setInterval(updateTimers, 1000);
+
+  // 4. 渲染五条账目
+  const rowsEl = document.getElementById("rows");
+  const totalCountEl = document.getElementById("totalCount");
+  const totalPill = document.getElementById("totalPill");
+  const tickerText = document.getElementById("tickerText");
+  const ledgerEl = document.getElementById("ledger");
+
+  entries.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.index = index;
+    row.innerHTML = `
+      <div class="row-num">
+        <span>${item.num}</span>
+        <small>0${index + 1}</small>
+      </div>
+      <div class="row-main">
+        <div class="row-top">
+          <span class="debtor">${item.name}</span>
+          <span class="tag ${item.tagBlue ? "blue" : ""}">${item.tag}</span>
+        </div>
+        <div class="desc">${item.desc}</div>
+        <div class="note-line">
+          <span class="note-text" id="note-${item.id}">待盖章清账…</span>
+          <span class="row-count" id="cnt-${item.id}">0次</span>
+        </div>
+        <div class="stamp-layer" id="stamps-${item.id}"></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-urge" type="button" data-act="urge" data-idx="${index}">催一催</button>
+        <button class="btn btn-note" type="button" data-act="note" data-idx="${index}">记一笔</button>
+      </div>
+    `;
+    rowsEl.appendChild(row);
+  });
+
+  function spawnFloat(x, y, text) {
+    const el = document.createElement("div");
+    el.className = "float-pop";
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 660);
+  }
+
+  function addRedStamp(item, text, isRound) {
+    const layer = document.getElementById(`stamps-${item.id}`);
+    // 旧章淡化，保持最多保留4枚，像真账本盖满红印又不遮字
+    const prev = layer.querySelectorAll(".ink-stamp");
+    prev.forEach((s) => s.classList.add("faded"));
+    if (prev.length >= 4) prev[0].remove();
+
+    const stamp = document.createElement("div");
+    stamp.className = "ink-stamp" + (isRound ? " round" : "");
+    stamp.textContent = text;
+    const left = 54 + Math.random() * 32; // 落在右侧留白附近，不挡名字
+    const top = 26 + Math.random() * 48;
+    const rot = (-18 + Math.random() * 32).toFixed(1) + "deg";
+    stamp.style.left = left + "%";
+    stamp.style.top = top + "%";
+    stamp.style.setProperty("--rot", rot);
+    layer.appendChild(stamp);
+  }
+
+  function updateTicker(lastName, act) {
+    if (totalCount === 1) {
+      tickerText.textContent = `首章落给 ${lastName}，全群年底清账正式开始。`;
+    } else if (totalCount === 6) {
+      tickerText.textContent = `六章已盖，比刚才退回作业那六票还利索。`;
+    } else if (totalCount === 12) {
+      tickerText.textContent = `全群已催 ${totalCount} 次，清账进度：0%。`;
+    } else if (totalCount >= 20 && totalCount % 5 === 0) {
+      tickerText.textContent = `印泥都快按干了（${totalCount}次），账单上的人还在装死。`;
+    } else {
+      tickerText.textContent = act === "urge"
+        ? `已给 ${lastName} 盖红章催收，账本记着呢。`
+        : `已把 ${lastName} 新罪证记入账本并盖章。`;
+    }
+  }
+
+  rowsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const idx = Number(btn.dataset.idx);
+    const item = entries[idx];
+    const row = btn.closest(".row");
+
+    totalCount += 1;
+    totalCountEl.textContent = totalCount;
+    totalPill.classList.remove("bump");
+    void totalPill.offsetWidth;
+    totalPill.classList.add("bump");
+
+    ledgerEl.classList.remove("jolt");
+    void ledgerEl.offsetWidth;
+    ledgerEl.classList.add("jolt");
+
+    row.classList.remove("flash");
+    void row.offsetWidth;
+    row.classList.add("flash");
+    setTimeout(() => row.classList.remove("flash"), 190);
+
+    const rect = btn.getBoundingClientRect();
+    const px = rect.left + rect.width / 2;
+    const py = rect.top;
+
+    if (act === "urge") {
+      item.urges += 1;
+      const label = item.urgeStamps[(item.urges - 1) % item.urgeStamps.length];
+      addRedStamp(item, label, false);
+      playStampSound(true);
+      spawnFloat(px, py, `盖章！+1`);
+    } else {
+      item.noted += 1;
+      item.noteIdx = (item.noteIdx + 1) % item.notes.length;
+      document.getElementById(`note-${item.id}`).textContent = "记：" + item.notes[item.noteIdx];
+      addRedStamp(item, "已入\n账册", true);
+      playStampSound(false);
+      spawnFloat(px, py, `已记账 +1`);
+    }
+
+    document.getElementById(`cnt-${item.id}`).textContent = `${item.urges + item.noted}次`;
+    updateTicker(item.name, act);
+  });
+
+  // 5. 上锁远期抽屉互动
+  const drawer = document.getElementById("drawer");
+  const drawerTip = document.getElementById("drawerTip");
+  const drawerLines = [
+    "未到2031年底，休想提前撕票",
+    "封条完好，Leo和Mia谁也别赖",
+    "钥匙我收着呢，五年后准时开抽屉",
+    "别拽了，先把今晚和明天的账清了"
+  ];
+  let drawerIdx = 0;
+
+  function rattleDrawer() {
+    playLockSound();
+    drawer.classList.remove("shake");
+    void drawer.offsetWidth;
+    drawer.classList.add("shake");
+    drawerTip.textContent = "🔒 " + drawerLines[drawerIdx % drawerLines.length];
+    drawerIdx += 1;
+  }
+  drawer.addEventListener("click", rattleDrawer);
+
+  // 6. 右下角背过身的猫爪印互动
+  const catSeal = document.getElementById("catSeal");
+  const catBubble = document.getElementById("catBubble");
+  const catLines = [
+    "肉干拿走，账照记",
+    "猫头都不回，尾巴一甩",
+    "清白记账，贿赂无效",
+    "长椅没赢，重写"
+  ];
+  let catIdx = 0;
+  let bubbleTimer = null;
+
+  catSeal.addEventListener("click", () => {
+    playStampSound(false);
+    catSeal.classList.remove("flick");
+    void catSeal.offsetWidth;
+    catSeal.classList.add("flick");
+    catBubble.textContent = catLines[catIdx % catLines.length];
+    catIdx += 1;
+    catBubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => catBubble.classList.remove("show"), 1600);
+  });
+
+  // 7. 截图用催收小结弹窗
+  const modalMask = document.getElementById("modalMask");
+  const receiptStat = document.getElementById("receiptStat");
+  const receiptRoast = document.getElementById("receiptRoast");
+
+  function openReceiptModal() {
+    const sorted = [...entries].sort((a, b) => (b.urges + b.noted) - (a.urges + a.noted));
+    const top = sorted[0];
+    const topSum = top.urges + top.noted;
+
+    if (totalCount === 0) {
+      receiptStat.innerHTML = `全群累计催收：<b>0 次</b><br>账本现状：五笔旧账纹丝不动。`;
+      receiptRoast.textContent = "一个章还没盖，群里已经自觉安静如鸡了？";
+    } else {
+      const detail = entries
+        .map((it) => `${it.name}（${it.urges + it.noted}次）`)
+        .join(" · ");
+      receiptStat.innerHTML = `
+        全群累计盖章催收：<b>${totalCount} 次</b><br>
+        重点关照对象：<b>${top.name}</b>（挨了 ${topSum} 下章）<br>
+        分户明细：${detail}<br>
+        远期封存：2031年 GTA6 赌约抽屉上锁中
+      `;
+      if (top.id === "leo") {
+        receiptRoast.textContent = "歌写得飞快，买纸要等明天，盘口倒是照开不误。";
+      } else if (top.id === "coco") {
+        receiptRoast.textContent = "投票开得比作业还勤，扇子先放下，应援词重写。";
+      } else if (top.id === "max") {
+        receiptRoast.textContent = "九点二十还在笑别人拖延，今晚十点迷宫跑不掉。";
+      } else if (top.id === "grace") {
+        receiptRoast.textContent = "把动次打次判成livehouse打call，这裁判得先复议。";
+      } else {
+        receiptRoast.textContent = "全场只有Luna认账最爽快，摔坏的秒表记得赔。";
+      }
+    }
+    modalMask.classList.add("open");
+  }
+
+  document.getElementById("openReceipt").addEventListener("click", openReceiptModal);
+  totalPill.addEventListener("click", openReceiptModal);
+  document.getElementById("closeReceipt").addEventListener("click", () => {
+    modalMask.classList.remove("open");
+  });
+  modalMask.addEventListener("click", (e) => {
+    if (e.target === modalMask) modalMask.classList.remove("open");
+  });
+})();
+</script>
+</body>
+</html>
