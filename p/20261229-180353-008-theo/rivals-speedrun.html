@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RIVALS // 漫威争锋 Emoji·机制速通</title>
+<style>
+  :root {
+    --bg: #090c12;
+    --bg-elev: #111622;
+    --bg-card: #151b29;
+    --bg-card-hover: #1c2436;
+    --border: #232c40;
+    --border-bright: #33415e;
+    --text: #e8edf7;
+    --text-dim: #8a97b2;
+    --text-muted: #5a6680;
+    --gold: #f5c451;
+    --gold-dim: rgba(245, 196, 81, 0.14);
+    --green: #34d399;
+    --green-dim: rgba(52, 211, 153, 0.14);
+    --red: #f87171;
+    --red-dim: rgba(248, 113, 113, 0.15);
+    --vanguard: #38bdf8;
+    --duelist: #fb7185;
+    --strategist: #4ade80;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+      radial-gradient(circle at 86% 12%, rgba(245, 196, 81, 0.07), transparent 38%),
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100dvh;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    border: none;
+    background: none;
+  }
+
+  .app {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 16px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.18), rgba(56, 189, 248, 0.14));
+    border: 1px solid rgba(245, 196, 81, 0.4);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .seed-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    background: var(--gold-dim);
+    border: 1px solid rgba(245, 196, 81, 0.3);
+    padding: 1px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .mode-btn {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .mode-btn:hover {
+    color: var(--text);
+  }
+
+  .mode-btn.active {
+    background: var(--bg-card-hover);
+    color: var(--gold);
+    box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.32);
+  }
+
+  .icon-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+
+  .icon-btn.on {
+    color: var(--green);
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  /* Main Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.95fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  /* Telemetry Timer Header */
+  .hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0));
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .timer-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .timer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .status-dot.running {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 1.1s infinite;
+  }
+
+  .status-dot.done {
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .timer-readout {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .timer-readout.running { color: #ffffff; }
+  .timer-readout.pb { color: var(--gold); }
+  .timer-readout.penalty-flash { color: var(--red); }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 58px;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .stat-val.penalty { color: var(--red); }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.green { color: var(--green); }
+
+  /* Progress Strip */
+  .progress-track {
+    height: 3px;
+    background: #182030;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--vanguard), var(--gold));
+    transition: width 0.22s ease;
+  }
+
+  /* Quiz Stage */
+  .stage-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .clue-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 168px;
+    justify-content: space-between;
+  }
+
+  .clue-box.flash-ok {
+    border-color: rgba(52, 211, 153, 0.7);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25) inset;
+  }
+
+  .clue-box.flash-err {
+    border-color: rgba(248, 113, 113, 0.8);
+    animation: shake 0.28s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    60% { transform: translateX(6px); }
+    85% { transform: translateX(-3px); }
+  }
+
+  .clue-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .split-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--vanguard);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .split-tag.hot {
+    color: var(--gold);
+    background: var(--gold-dim);
+    border-color: rgba(245, 196, 81, 0.35);
+  }
+
+  .hint-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 5px;
+    transition: all 0.15s ease;
+  }
+
+  .hint-btn:hover:not(:disabled) {
+    color: var(--gold);
+    border-color: rgba(245, 196, 81, 0.45);
+  }
+
+  .hint-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .emoji-display {
+    font-size: 56px;
+    line-height: 1.15;
+    text-align: center;
+    letter-spacing: 0.16em;
+    padding: 6px 0;
+    user-select: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  }
+
+  .hardcore-clue {
+    text-align: left;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hardcore-role-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .role-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .role-vanguard { color: var(--vanguard); background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); }
+  .role-duelist { color: var(--duelist); background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.3); }
+  .role-strategist { color: var(--strategist); background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.3); }
+
+  .hardcore-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #f3f6fc;
+    line-height: 1.5;
+  }
+
+  .hint-reveal {
+    font-size: 13px;
+    color: var(--gold);
+    background: rgba(245, 196, 81, 0.08);
+    border-left: 2px solid var(--gold);
+    padding: 7px 10px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .clue-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  /* Answer Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-btn {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px 13px 38px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 66px;
+    justify-content: center;
+    transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--bg-card-hover);
+    border-color: var(--border-bright);
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .opt-key {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+  }
+
+  .opt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .opt-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .opt-role {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .opt-en {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .opt-btn.wrong {
+    background: var(--red-dim);
+    border-color: rgba(248, 113, 113, 0.5);
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  .opt-btn.wrong .opt-name {
+    text-decoration: line-through;
+    color: var(--red);
+  }
+
+  .opt-btn.correct {
+    background: var(--green-dim);
+    border-color: rgba(52, 211, 153, 0.75);
+  }
+
+  .opt-btn.correct .opt-name {
+    color: var(--green);
+  }
+
+  /* Theo Fact-Check Strip */
+  .fact-strip {
+    background: rgba(17, 22, 34, 0.9);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 54px;
+  }
+
+  .fact-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-dim);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  .fact-body {
+    font-size: 13px;
+    color: #c8d3ea;
+    line-height: 1.45;
+  }
+
+  .fact-body strong {
+    color: var(--text);
+  }
+
+  /* Right Panel: LiveSplit Table */
+  .splits-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .splits-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .splits-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .splits-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .splits-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .split-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(35, 44, 64, 0.55);
+    font-size: 13px;
+    transition: background 0.12s ease;
+  }
+
+  .split-row:last-child {
+    border-bottom: none;
+  }
+
+  .split-row.current {
+    background: rgba(56, 189, 248, 0.09);
+    box-shadow: inset 2px 0 0 var(--vanguard);
+  }
+
+  .split-row.cleared {
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .split-idx {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .split-row.current .split-idx {
+    color: var(--vanguard);
+    font-weight: 700;
+  }
+
+  .split-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .split-hero {
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .split-hero.masked {
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 12px;
+  }
+
+  .split-time {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+    text-align: right;
+  }
+
+  .split-time.gold { color: var(--gold); font-weight: 700; }
+  .split-time.ahead { color: var(--green); font-weight: 700; }
+  .split-time.behind { color: var(--red); }
+
+  .splits-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .mini-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--vanguard);
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    white-space: nowrap;
+  }
+
+  .mini-link:hover {
+    background: rgba(56, 189, 248, 0.18);
+  }
+
+  /* Result Summary View */
+  .result-view {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .result-hero {
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.1), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(245, 196, 81, 0.35);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .rank-badge {
+    font-family: var(--mono);
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 0 0 24px rgba(245, 196, 81, 0.35);
+  }
+
+  .rank-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rank-title {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pb-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #090c12;
+    background: var(--gold);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .rank-comment {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .metric-card .k {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .metric-card .v {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .review-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .review-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .review-hero {
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .review-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .primary-btn {
+    flex: 1;
+    min-width: 120px;
+    height: 42px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: #090c12;
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: filter 0.15s ease;
+  }
+
+  .primary-btn:hover { filter: brightness(1.06); }
+
+  .secondary-btn {
+    flex: 1;
+    min-width: 120px;
+    height: 42px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+  }
+
+  .secondary-btn:hover { background: var(--bg-card-hover); }
+
+  /* Modal: 24 Heroes Codex */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 85dvh;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-body {
+    padding: 12px 16px 16px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .codex-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .codex-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .codex-copy {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--vanguard);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .codex-copy:hover { background: rgba(56, 189, 248, 0.2); }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: #1b2436;
+    color: var(--gold);
+    border: 1px solid rgba(245, 196, 81, 0.45);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--mono);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 80;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden { display: none !important; }
+
+  /* Mobile Responsive */
+  @media (max-width: 820px) {
+    .app { padding: 12px 12px 24px; gap: 10px; }
+    .workspace { grid-template-columns: 1fr; gap: 12px; }
+    .hud-bar { padding: 12px 14px; }
+    .timer-readout { font-size: 30px; }
+    .stage-body { padding: 14px; gap: 12px; }
+    .emoji-display { font-size: 46px; letter-spacing: 0.14em; }
+    .clue-box { min-height: 148px; padding: 14px; }
+    .opt-btn { padding: 11px 12px 11px 14px; min-height: 60px; }
+    .opt-key { display: none; }
+    .opt-name { font-size: 15px; }
+    .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5c451" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 1.5"></path>
+          <path d="M9 2h6"></path>
+          <path d="M12 2v3"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          RIVALS // SPEEDRUN
+          <span class="seed-pill" id="seedPill">SEED #1229</span>
+        </div>
+        <div class="brand-sub">漫威争锋 Emoji·机制速通表 · 同题竞速不截胡</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="mode-tabs" role="tablist" aria-label="游戏模式">
+        <button class="mode-btn active" data-mode="seed" role="tab">群聊 #1229</button>
+        <button class="mode-btn" data-mode="hardcore" role="tab">纯机制盲猜</button>
+        <button class="mode-btn" data-mode="random" role="tab">随机 10 题</button>
+      </div>
+      <button class="icon-btn" id="resetBtn" title="重开 (快捷键 R)">↻ 重开</button>
+      <button class="icon-btn on" id="soundBtn" title="切换音效">♪ 音效</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Active Speedrun Board -->
+    <section class="panel">
+      <div class="hud-bar">
+        <div class="timer-wrap">
+          <div class="timer-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">READY · 选第1题自动开表</span>
+          </div>
+          <div class="timer-readout" id="timerDisplay">00:00.000</div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="stat-chip">
+            <span class="stat-label">SPLIT</span>
+            <span class="stat-val" id="progressVal">01/10</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">PENALTY</span>
+            <span class="stat-val" id="penaltyVal">+0.00s</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">PB</span>
+            <span class="stat-val gold" id="pbVal">--:--.---</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Playing View -->
+      <div class="stage-body" id="playView">
+        <div class="clue-box" id="clueBox">
+          <div class="clue-meta">
+            <span class="split-tag hot" id="splitTag">SPLIT 01 · 群聊原题 · Leo上强度</span>
+            <button class="hint-btn" id="hintBtn">看机制提示 (+0.50s)</button>
+          </div>
+
+          <div id="clueContent"></div>
+
+          <div class="clue-footer">
+            <span id="ruleHint">规则：选第1题自动开表 · 答错 +2.00s</span>
+            <span id="keyHint">键盘 1-4 抢答 · R 重开</span>
+          </div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="fact-strip" id="factStrip">
+          <span class="fact-tag">THEO 较真</span>
+          <div class="fact-body" id="factBody">
+            群里抢答全靠手速太乱了，做了个同题速通表。<strong>第 1 题直接接 Leo 刚出的那道</strong>，点完自动开表计毫秒。
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Summary View -->
+      <div class="stage-body result-view hidden" id="resultView">
+        <div class="result-hero">
+          <div class="rank-meta">
+            <div class="rank-title">
+              <span id="rankLabel">S · 机制怪</span>
+              <span class="pb-badge hidden" id="newPbBadge">NEW PB</span>
+            </div>
+            <div class="rank-comment" id="rankComment">反应和机制都在线，没串台去隔壁DC。</div>
+          </div>
+          <div class="rank-badge" id="rankGrade">S</div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card">
+            <span class="k">总成绩 (含罚时)</span>
+            <span class="v" id="resTotal">00:00.000</span>
+          </div>
+          <div class="metric-card">
+            <span class="k">准确率</span>
+            <span class="v" id="resAcc">100%</span>
+          </div>
+          <div class="metric-card">
+            <span class="k">均速 / 题</span>
+            <span class="v" id="resAvg">0ms</span>
+          </div>
+          <div class="metric-card">
+            <span class="k">最快单题</span>
+            <span class="v" id="resBest">--</span>
+          </div>
+        </div>
+
+        <div class="review-list" id="reviewList"></div>
+
+        <div class="action-row">
+          <button class="primary-btn" id="retryBtn">↻ 再刷一把 (R)</button>
+          <button class="secondary-btn" id="copyResultBtn">复制战绩发群里</button>
+          <button class="secondary-btn" id="switchHardcoreBtn">切纯机制盲猜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: LiveSplit Splits Panel -->
+    <aside class="panel splits-panel">
+      <div class="splits-header">
+        <span class="splits-title">LIVESPLIT // 分段记录</span>
+        <span class="splits-sub" id="splitsModeLabel">ANY% #1229</span>
+      </div>
+      <div class="splits-list" id="splitsList"></div>
+      <div class="splits-footer">
+        <span class="footer-note">24位英雄 · 全部核对国服机制</span>
+        <button class="mini-link" id="openCodexBtn">题库 / 出题</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- 24 Hero Codex / Emoji Copier Modal -->
+<div class="modal-backdrop" id="codexModal" role="dialog" aria-modal="true" aria-label="英雄机制速查与出题库">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="splits-title">24 英雄 Emoji 题库 &amp; 机制较真表</div>
+        <div class="footer-note">点右上角可直接复制 Emoji 题发到群里考人</div>
+      </div>
+      <button class="icon-btn" id="closeCodexBtn">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="codexGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+(() => {
+  // 24 verified Marvel Rivals heroes (CN official naming & mechanics)
+  // First 10 form the curated Jam-chat Seed #1229 run.
+  const HEROES = [
+    {
+      id: "spiderman",
+      name: "蜘蛛侠",
+      en: "Spider-Man",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🕷️ 🎸 🥁",
+      tag: "群聊原题 · Leo上强度",
+      hot: true,
+      mech: "3发蛛丝摆荡切入，挂蜘蛛追踪器接拉近+上勾拳瞬杀脆皮",
+      note: "先纠个错：朋克2099只是蜘蛛侠的皮肤，架子鼓是格温的，目前格温没实装。",
+      distractors: ["peni", "venom", "luna"]
+    },
+    {
+      id: "namor",
+      name: "纳摩",
+      en: "Namor",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🌊 👑 🔱",
+      tag: "群聊原题",
+      hot: true,
+      mech: "召唤海洋生物炮台防切，左键三叉戟暴击可缩减炮台冷却",
+      note: "不是海王，海王在DC别串台。纳摩真核心是暴击给章鱼炮台刷CD。",
+      distractors: ["jeff", "storm", "thor"]
+    },
+    {
+      id: "magneto",
+      name: "万磁王",
+      en: "Magneto",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "🧲 🪖 🛡️",
+      tag: "群聊送分题",
+      hot: false,
+      mech: "金属护盾保人，大招吸收敌方投射物蓄力砸铁球，满100过载会自爆",
+      note: "确实送分。但大招吸投射物到100过载会直接炸掉，别硬贪。",
+      distractors: ["strange", "cap", "ironman"]
+    },
+    {
+      id: "storm",
+      name: "暴风女",
+      en: "Storm",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "⛈️ ⚡ 👙",
+      tag: "冬日返场梗",
+      hot: true,
+      mech: "常驻滞空切换移速/增伤双光环，女神强化态范围内自动降落雷",
+      note: "「驭浪女神」大冬天返场升级了没错，机制上核心还是吃双光环覆盖率。",
+      distractors: ["thor", "luna", "namor"]
+    },
+    {
+      id: "jeff",
+      name: "陆行鲨杰夫",
+      en: "Jeff the Land Shark",
+      role: "策略家",
+      roleKey: "strategist",
+      emoji: "🦈 🐾 💦",
+      tag: "机制警告",
+      hot: false,
+      mech: "潜地大幅缩小受击体积并自疗，大招吞下范围内所有人带去跳崖",
+      note: "顺带科普：鲨鱼是软骨鱼纲，不是鱼缸里养的观赏鱼。",
+      distractors: ["namor", "rocket", "luna"]
+    },
+    {
+      id: "strange",
+      name: "奇异博士",
+      en: "Doctor Strange",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "🌀 👁️ 🧙",
+      tag: "机制题",
+      hot: false,
+      mech: "180秒超长CD全图双面传送门，暗影魔力叠满100不释放会反噬禁疗",
+      note: "全游最长CD技能(180s)。门能开在悬崖阴人，但暗影魔力满了必须及时排。",
+      distractors: ["wanda", "loki", "magneto"]
+    },
+    {
+      id: "bucky",
+      name: "冬兵",
+      en: "Winter Soldier",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🦾 ⭐ 🔄",
+      tag: "机制题",
+      hot: false,
+      mech: "每次释放技能自动补满弹匣，大招砸人挂斩杀线，击杀即无限刷新",
+      note: "“再来一次！”不是梗，斩杀标记内击杀真的无限续杯大招。",
+      distractors: ["cap", "wolverine", "ironman"]
+    },
+    {
+      id: "loki",
+      name: "洛基",
+      en: "Loki",
+      role: "策略家",
+      roleKey: "strategist",
+      emoji: "🦌 🟢 🪞",
+      tag: "机制题",
+      hot: false,
+      mech: "最多同时放2个分身同步治疗输出，再生域绿灯直接把伤害转为治疗",
+      note: "绿灯一插伤害转奶，比瞎放分身关键多了。大招还能变身偷别人大。",
+      distractors: ["hela", "thor", "strange"]
+    },
+    {
+      id: "luna",
+      name: "冰月花雪",
+      en: "Luna Snow",
+      role: "策略家",
+      roleKey: "strategist",
+      emoji: "❄️ 🎤 ⛸️",
+      tag: "机制题",
+      hot: false,
+      mech: "12秒超大范围高额群奶/40%增伤切换大招，雪花印记给队友同步治疗",
+      note: "大招硬撑12秒，但期间只能切奶或增伤，没法自己补枪。",
+      distractors: ["cloak", "storm", "psylocke"]
+    },
+    {
+      id: "wolverine",
+      name: "金刚狼",
+      en: "Wolverine",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🐺 🔪 💢",
+      tag: "机制题",
+      hot: false,
+      mech: "按目标最大生命值百分比造成伤害，野性飞扑抓人位移专拆前排坦克",
+      note: "别老拿他去切脆皮，伤害吃最大生命值百分比，他是专切捍卫者的。",
+      distractors: ["hulk", "bucky", "venom"]
+    },
+    {
+      id: "ironman",
+      name: "钢铁侠",
+      en: "Iron Man",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🤖 🔴 💥",
+      tag: "随机题库",
+      hot: false,
+      mech: "常驻飞行滞空，护甲超频大幅强化激光炮伤害，大招脉冲炮范围秒杀",
+      note: "超频态右键激光DPS极高，缺点是飞天上极易被命中扫描点名。",
+      distractors: ["peni", "magneto", "storm"]
+    },
+    {
+      id: "hela",
+      name: "海拉",
+      en: "Hela",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🖤 🗡️ 💀",
+      tag: "随机题库",
+      hot: false,
+      mech: "命中扫描高爆头倍率，击杀敌人可直接触发连携复活索尔或洛基",
+      note: "机制简单粗暴纯拼枪法，连携被动让索尔和洛基白捡一条命。",
+      distractors: ["loki", "wanda", "psylocke"]
+    },
+    {
+      id: "wanda",
+      name: "绯红女巫",
+      en: "Scarlet Witch",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🔮 🟥 ⏳",
+      tag: "随机题库",
+      hot: false,
+      mech: "左键自动吸附充能打右键爆发，大招读条后范围秒杀但极易被打断",
+      note: "开大读条头顶自带大感叹号，没队友给盾基本是空中活靶子。",
+      distractors: ["strange", "hela", "cloak"]
+    },
+    {
+      id: "venom",
+      name: "毒液",
+      en: "Venom",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "🖤 👅 🕸️",
+      tag: "随机题库",
+      hot: false,
+      mech: "蛛丝摆荡进后排俯冲砸地，按已损失生命值比例瞬间生成巨额护盾",
+      note: "开盾看残血比例，满血乱按等于白给，残血一按直接两条命。",
+      distractors: ["spiderman", "hulk", "peni"]
+    },
+    {
+      id: "hulk",
+      name: "浩克",
+      en: "Hulk",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "🧪 🟢 👊",
+      tag: "随机题库",
+      hot: false,
+      mech: "班纳与浩克双形态切换，伽马护盾吸收伤害直接转化为大招能量",
+      note: "被打回班纳不算阵亡，手枪攒满能量还能原地再变回浩克。",
+      distractors: ["venom", "groot", "wolverine"]
+    },
+    {
+      id: "groot",
+      name: "格鲁特",
+      en: "Groot",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "🌳 🧱 🪵",
+      tag: "随机题库",
+      hot: false,
+      mech: "荆棘墙配合攻击自动抽打补伤，铁木墙附近受击时为自己叠额外生命",
+      note: "墙不是只拿来封路的，荆棘墙插敌方身后能同步补出超高爆发。",
+      distractors: ["rocket", "hulk", "peni"]
+    },
+    {
+      id: "cap",
+      name: "美国队长",
+      en: "Captain America",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "⭐ 🛡️ 🏃",
+      tag: "随机题库",
+      hot: false,
+      mech: "举盾反弹飞行投射物，冲刺接盾击拉扯，大招留下加速与护盾路径",
+      note: "盾牌反弹真能把钢铁侠大招原路弹回去，前提是视角对准。",
+      distractors: ["bucky", "magneto", "thor"]
+    },
+    {
+      id: "peni",
+      name: "潘妮·帕克",
+      en: "Peni Parker",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "🤖 🕷️ 💣",
+      tag: "随机题库",
+      hot: false,
+      mech: "蛛网巢持续产出巡逻蛛雷，站在己方蛛网上持续回血且地雷自动隐形",
+      note: "打她永远先拆巢。蛛网会让地雷隐身，莽进阵地半秒蒸发。",
+      distractors: ["spiderman", "ironman", "venom"]
+    },
+    {
+      id: "thor",
+      name: "索尔",
+      en: "Thor",
+      role: "捍卫者",
+      roleKey: "vanguard",
+      emoji: "⚡ 🔨 🌩️",
+      tag: "随机题库",
+      hot: false,
+      mech: "小技能共享雷神之力充能资源，觉醒态可连续抛掷高伤远程闪电",
+      note: "小技能共用公CD和雷神之力资源条，无脑连按会直接卡手。",
+      distractors: ["storm", "loki", "cap"]
+    },
+    {
+      id: "rocket",
+      name: "火箭浣熊",
+      en: "Rocket Raccoon",
+      role: "策略家",
+      roleKey: "strategist",
+      emoji: "🦝 🚀 🔫",
+      tag: "随机题库",
+      hot: false,
+      mech: "部署重生信标自动拉起首位阵亡队友，治疗球碰墙反弹覆盖死角",
+      note: "信标别放明面上，被对面摸掉一次45秒CD全白等。",
+      distractors: ["groot", "jeff", "adam"]
+    },
+    {
+      id: "adam",
+      name: "亚当术士",
+      en: "Adam Warlock",
+      role: "策略家",
+      roleKey: "strategist",
+      emoji: "✨ 🟡 🕊️",
+      tag: "随机题库",
+      hot: false,
+      mech: "灵魂链接让全队平摊爆发伤害，大招在原地开启群体复活法阵",
+      note: "零位移全靠灵魂链接硬抗，开大选点太差等于帮对面凑双杀。",
+      distractors: ["cloak", "loki", "rocket"]
+    },
+    {
+      id: "cloak",
+      name: "斗篷与匕首",
+      en: "Cloak & Dagger",
+      role: "策略家",
+      roleKey: "strategist",
+      emoji: "🌗 🗡️ 👻",
+      tag: "随机题库",
+      hot: false,
+      mech: "匕首自动追踪队友回血，切斗篷开启群体隐身无敌规避秒杀大招",
+      note: "斗篷右键的短暂隐身无敌帧，可以直接躲掉钢铁侠和杰夫的大招。",
+      distractors: ["luna", "adam", "wanda"]
+    },
+    {
+      id: "moonknight",
+      name: "月光骑士",
+      en: "Moon Knight",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🌙 ✴️ 🥷",
+      tag: "随机题库",
+      hot: false,
+      mech: "投掷安卡柱子令普攻自动弹射，专门惩罚站位扎堆的敌方阵容",
+      note: "听见脚边插安卡的声音第一时间打掉，不然半秒人就没了。",
+      distractors: ["psylocke", "spiderman", "hela"]
+    },
+    {
+      id: "psylocke",
+      name: "灵蝶",
+      en: "Psylocke",
+      role: "决斗家",
+      roleKey: "duelist",
+      emoji: "🦋 🟣 ⚔️",
+      tag: "随机题库",
+      hot: false,
+      mech: "普通攻击命中直接缩减技能冷却，隐身配合两段冲刺绕后切脆皮",
+      note: "核心机制是平A刷CD，正面打两枪坦克刷好位移再进场切奶。",
+      distractors: ["moonknight", "spiderman", "hela"]
+    }
+  ];
+
+  const HERO_MAP = Object.fromEntries(HEROES.map(h => [h.id, h]));
+  const SEED_IDS = HEROES.slice(0, 10).map(h => h.id);
+  const PENALTY_WRONG = 2000; // +2.00s
+  const PENALTY_HINT = 500;   // +0.50s
+
+  // State
+  let mode = "seed"; // "seed" | "hardcore" | "random"
+  let soundOn = true;
+  let audioCtx = null;
+  let runState = "ready"; // "ready" | "running" | "done"
+  let queue = [];
+  let currentIdx = 0;
+  let startTime = 0;
+  let lastSplitTime = 0;
+  let penaltyMs = 0;
+  let wrongClicks = 0;
+  let totalAttempts = 0;
+  let hintUsedOnCurrent = false;
+  let splits = []; // { hero, splitMs, totalMs, wrong, hint, launch }
+  let rafId = null;
+  let currentOptions = [];
+  let wrongSet = new Set();
+
+  // DOM
+  const $ = id => document.getElementById(id);
+  const els = {
+    seedPill: $("seedPill"),
+    statusDot: $("statusDot"),
+    statusText: $("statusText"),
+    timerDisplay: $("timerDisplay"),
+    progressVal: $("progressVal"),
+    penaltyVal: $("penaltyVal"),
+    pbVal: $("pbVal"),
+    progressFill: $("progressFill"),
+    playView: $("playView"),
+    resultView: $("resultView"),
+    clueBox: $("clueBox"),
+    splitTag: $("splitTag"),
+    hintBtn: $("hintBtn"),
+    clueContent: $("clueContent"),
+    ruleHint: $("ruleHint"),
+    optionsGrid: $("optionsGrid"),
+    factBody: $("factBody"),
+    splitsList: $("splitsList"),
+    splitsModeLabel: $("splitsModeLabel"),
+    rankLabel: $("rankLabel"),
+    rankGrade: $("rankGrade"),
+    rankComment: $("rankComment"),
+    newPbBadge: $("newPbBadge"),
+    resTotal: $("resTotal"),
+    resAcc: $("resAcc"),
+    resAvg: $("resAvg"),
+    resBest: $("resBest"),
+    reviewList: $("reviewList"),
+    resetBtn: $("resetBtn"),
+    soundBtn: $("soundBtn"),
+    retryBtn: $("retryBtn"),
+    copyResultBtn: $("copyResultBtn"),
+    switchHardcoreBtn: $("switchHardcoreBtn"),
+    openCodexBtn: $("openCodexBtn"),
+    closeCodexBtn: $("closeCodexBtn"),
+    codexModal: $("codexModal"),
+    codexGrid: $("codexGrid"),
+    toast: $("toast")
+  };
+
+  // Audio synthesis (subtle, crisp, zero dependency)
+  function beep(type) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const playTone = (freq, dur, gainVal, delay = 0, wave = "triangle") => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now + delay);
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + delay + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.02);
+      };
+      if (type === "ok") {
+        playTone(680, 0.07, 0.06, 0, "triangle");
+        playTone(960, 0.09, 0.06, 0.045, "triangle");
+      } else if (type === "err") {
+        playTone(190, 0.14, 0.08, 0, "sawtooth");
+      } else if (type === "hint") {
+        playTone(520, 0.06, 0.04, 0, "sine");
+      } else if (type === "finish") {
+        playTone(587.33, 0.1, 0.07, 0);
+        playTone(783.99, 0.1, 0.07, 0.08);
+        playTone(1046.5, 0.22, 0.08, 0.16);
+      }
+    } catch (_) {}
+  }
+
+  // Formatting
+  function fmtTime(ms) {
+    const safe = Math.max(0, Math.round(ms));
+    const mins = Math.floor(safe / 60000);
+    const secs = Math.floor((safe % 60000) / 1000);
+    const rem = safe % 1000;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${String(rem).padStart(3, "0")}`;
+  }
+
+  function fmtSec(ms) {
+    return `${(ms / 1000).toFixed(2)}s`;
+  }
+
+  // Storage for PB & best splits
+  function pbKey(m) { return `rivals_sr_pb_v1_${m}`; }
+
+  function loadPB(m) {
+    try {
+      const raw = localStorage.getItem(pbKey(m));
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function savePB(m, data) {
+    try {
+      localStorage.setItem(pbKey(m), JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  // Deterministic PRNG for Seed #1229 option order
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng = Math.random) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildQueue(m) {
+    if (m === "seed") {
+      return SEED_IDS.map(id => HERO_MAP[id]);
+    }
+    if (m === "hardcore") {
+      return shuffle(HEROES).slice(0, 10);
+    }
+    return shuffle(HEROES).slice(0, 10);
+  }
+
+  function buildOptions(hero, idx) {
+    const rng = mode === "seed" ? mulberry32(122900 + idx * 31) : Math.random;
+    const picked = [hero];
+    const preferred = (hero.distractors || []).map(id => HERO_MAP[id]).filter(Boolean);
+    for (const d of preferred) {
+      if (picked.length < 4 && !picked.some(x => x.id === d.id)) {
+        picked.push(d);
+      }
+    }
+    const rest = shuffle(HEROES.filter(h => !picked.some(x => x.id === h.id)), rng);
+    while (picked.length < 4 && rest.length) {
+      picked.push(rest.pop());
+    }
+    return shuffle(picked, rng);
+  }
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => els.toast.classList.remove("show"), 1800);
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(successMsg); } catch (_) { showToast("复制失败，请手动长按"); }
+    document.body.removeChild(ta);
+  }
+
+  // Timer loop
+  function stopTimerLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function tick() {
+    if (runState !== "running") return;
+    const elapsed = (performance.now() - startTime) + penaltyMs;
+    els.timerDisplay.textContent = fmtTime(elapsed);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // Render LiveSplit table
+  function renderSplits() {
+    const pb = loadPB(mode);
+    const frag = document.createDocumentFragment();
+    queue.forEach((hero, i) => {
+      const row = document.createElement("div");
+      row.className = "split-row";
+      if (runState !== "done" && i === currentIdx) row.classList.add("current");
+      if (splits[i]) row.classList.add("cleared");
+
+      const idxEl = document.createElement("span");
+      idxEl.className = "split-idx";
+      idxEl.textContent = String(i + 1).padStart(2, "0");
+
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "split-name";
+
+      const heroEl = document.createElement("span");
+      heroEl.className = "split-hero";
+      if (splits[i]) {
+        heroEl.textContent = `${mode === "hardcore" ? "" : hero.emoji.split(" ")[0] + " "}${hero.name}`;
+      } else if (i === currentIdx && runState !== "done") {
+        heroEl.textContent = mode === "hardcore" ? `[${hero.role}] 机制盲猜中...` : `${hero.emoji}  猜英雄中...`;
+        heroEl.classList.add("masked");
+      } else {
+        heroEl.textContent = "— — —";
+        heroEl.classList.add("masked");
+      }
+      nameWrap.appendChild(heroEl);
+
+      const timeEl = document.createElement("span");
+      timeEl.className = "split-time";
+      if (splits[i]) {
+        const s = splits[i];
+        if (s.launch) {
+          timeEl.textContent = s.wrong > 0 ? `开表 +${(s.wrong * 2).toFixed(0)}s` : "START";
+          timeEl.classList.add(s.wrong > 0 ? "behind" : "gold");
+        } else {
+          const pbSplit = pb && pb.splits && pb.splits[i];
+          if (typeof pbSplit === "number" && pbSplit > 0) {
+            const delta = s.splitMs - pbSplit;
+            const sign = delta <= 0 ? "-" : "+";
+            timeEl.textContent = `${fmtSec(s.splitMs)} (${sign}${fmtSec(Math.abs(delta))})`;
+            timeEl.classList.add(delta <= 0 ? "ahead" : "behind");
+          } else {
+            timeEl.textContent = fmtSec(s.splitMs);
+            if (s.splitMs < 1100 && s.wrong === 0) timeEl.classList.add("gold");
+          }
+        }
+      } else {
+        timeEl.textContent = "--";
+      }
+
+      row.append(idxEl, nameWrap, timeEl);
+      frag.appendChild(row);
+    });
+    els.splitsList.innerHTML = "";
+    els.splitsList.appendChild(frag);
+  }
+
+  // Render active question
+  function renderQuestion() {
+    const hero = queue[currentIdx];
+    hintUsedOnCurrent = false;
+    wrongSet = new Set();
+    currentOptions = buildOptions(hero, currentIdx);
+
+    els.progressVal.textContent = `${String(currentIdx + 1).padStart(2, "0")}/10`;
+    els.progressFill.style.width = `${(currentIdx / 10) * 100}%`;
+
+    const isHardcore = mode === "hardcore";
+    els.splitTag.textContent = `SPLIT ${String(currentIdx + 1).padStart(2, "0")} · ${isHardcore ? "纯机制盲猜" : hero.tag}`;
+    els.splitTag.className = `split-tag${hero.hot && !isHardcore ? " hot" : ""}`;
+
+    if (isHardcore) {
+      els.hintBtn.classList.add("hidden");
+      els.clueContent.innerHTML = `
+        <div class="hardcore-clue">
+          <div class="hardcore-role-row">
+            <span class="role-badge role-${hero.roleKey}">${hero.role}</span>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted)">MECHANICS ONLY</span>
+          </div>
+          <div class="hardcore-text">${hero.mech}</div>
+        </div>
+      `;
+    } else {
+      els.hintBtn.classList.remove("hidden");
+      els.hintBtn.disabled = false;
+      els.hintBtn.textContent = "看机制提示 (+0.50s)";
+      els.clueContent.innerHTML = `
+        <div class="emoji-display" aria-label="Emoji 线索">${hero.emoji}</div>
+        <div class="hint-reveal hidden" id="hintReveal"></div>
+      `;
+    }
+
+    // Options
+    const frag = document.createDocumentFragment();
+    currentOptions.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.dataset.id = opt.id;
+      btn.innerHTML = `
+        <span class="opt-key">${i + 1}</span>
+        <div class="opt-top">
+          <span class="opt-name">${opt.name}</span>
+          <span class="opt-role role-${opt.roleKey}">${opt.role}</span>
+        </div>
+        <span class="opt-en">${opt.en}</span>
+      `;
+      btn.addEventListener("click", () => handleAnswer(opt.id, btn));
+      frag.appendChild(btn);
+    });
+    els.optionsGrid.innerHTML = "";
+    els.optionsGrid.appendChild(frag);
+
+    renderSplits();
+  }
+
+  function updateHUDStatic() {
+    const pb = loadPB(mode);
+    els.pbVal.textContent = pb ? fmtTime(pb.totalMs) : "--:--.---";
+    els.penaltyVal.textContent = `+${(penaltyMs / 1000).toFixed(2)}s`;
+    els.penaltyVal.className = `stat-val${penaltyMs > 0 ? " penalty" : ""}`;
+
+    if (mode === "seed") {
+      els.seedPill.textContent = "SEED #1229";
+      els.splitsModeLabel.textContent = "ANY% #1229";
+    } else if (mode === "hardcore") {
+      els.seedPill.textContent = "HARDCORE 100%";
+      els.splitsModeLabel.textContent = "纯机制盲猜";
+    } else {
+      els.seedPill.textContent = "RANDOM SEED";
+      els.splitsModeLabel.textContent = "随机 10 题";
+    }
+  }
+
+  function startRun(newMode = mode) {
+    mode = newMode;
+    stopTimerLoop();
+    runState = "ready";
+    queue = buildQueue(mode);
+    currentIdx = 0;
+    startTime = 0;
+    lastSplitTime = 0;
+    penaltyMs = 0;
+    wrongClicks = 0;
+    totalAttempts = 0;
+    splits = [];
+
+    document.querySelectorAll(".mode-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+
+    els.playView.classList.remove("hidden");
+    els.resultView.classList.add("hidden");
+    els.timerDisplay.textContent = "00:00.000";
+    els.timerDisplay.className = "timer-readout";
+    els.statusDot.className = "status-dot";
+    els.statusText.textContent = "READY · 选第1题自动开表";
+
+    if (mode === "seed") {
+      els.factBody.innerHTML = "群里抢答全靠手速太乱了，做了个同题速通表。<strong>第 1 题直接接 Leo 刚出的那道</strong>，点完自动开表计毫秒。";
+    } else if (mode === "hardcore") {
+      els.factBody.innerHTML = "<strong>纯机制盲猜模式</strong>：隐藏全部 Emoji，只看定位和实战机制词条，测测是不是真玩过。";
+    } else {
+      els.factBody.innerHTML = "<strong>随机 10 题</strong>：从 24 位国服英雄池随机抽题，每道题都配了机制较真注记。";
+    }
+
+    updateHUDStatic();
+    renderQuestion();
+  }
+
+  function revealHint() {
+    if (runState === "done" || mode === "hardcore" || hintUsedOnCurrent) return;
+    const hero = queue[currentIdx];
+    hintUsedOnCurrent = true;
+    penaltyMs += PENALTY_HINT;
+    updateHUDStatic();
+    beep("hint");
+
+    if (runState === "ready") {
+      startClockNow();
+    }
+
+    const hr = $("hintReveal");
+    if (hr) {
+      hr.textContent = `机制提示 [${hero.role}]：${hero.mech}`;
+      hr.classList.remove("hidden");
+    }
+    els.hintBtn.disabled = true;
+    els.hintBtn.textContent = "已用提示 (+0.50s)";
+  }
+
+  function startClockNow() {
+    runState = "running";
+    startTime = performance.now();
+    lastSplitTime = startTime;
+    els.statusDot.className = "status-dot running";
+    els.statusText.textContent = "RUNNING · 速通计时中";
+    els.timerDisplay.className = "timer-readout running";
+    tick();
+  }
+
+  function flashClue(cls) {
+    els.clueBox.classList.remove("flash-ok", "flash-err");
+    void els.clueBox.offsetWidth;
+    els.clueBox.classList.add(cls);
+  }
+
+  function handleAnswer(selectedId, btnEl) {
+    if (runState === "done" || wrongSet.has(selectedId)) return;
+    const hero = queue[currentIdx];
+    totalAttempts++;
+
+    if (selectedId !== hero.id) {
+      wrongSet.add(selectedId);
+      wrongClicks++;
+      penaltyMs += PENALTY_WRONG;
+      if (runState === "ready") startClockNow();
+      btnEl.classList.add("wrong");
+      btnEl.disabled = true;
+      flashClue("flash-err");
+      els.timerDisplay.classList.add("penalty-flash");
+      setTimeout(() => els.timerDisplay.classList.remove("penalty-flash"), 240);
+      updateHUDStatic();
+      beep("err");
+      return;
+    }
+
+    // Correct!
+    btnEl.classList.add("correct");
+    flashClue("flash-ok");
+    beep("ok");
+
+    const now = performance.now();
+    const isLaunch = (currentIdx === 0 && runState === "ready");
+    if (isLaunch) {
+      startClockNow();
+      splits.push({
+        hero,
+        splitMs: 0,
+        totalMs: penaltyMs,
+        wrong: wrongSet.size,
+        hint: hintUsedOnCurrent,
+        launch: true
+      });
+    } else {
+      const splitMs = currentIdx === 0 ? (now - startTime) : (now - lastSplitTime);
+      lastSplitTime = now;
+      splits.push({
+        hero,
+        splitMs,
+        totalMs: (now - startTime) + penaltyMs,
+        wrong: wrongSet.size,
+        hint: hintUsedOnCurrent,
+        launch: currentIdx === 0 && wrongSet.size === 0 && !hintUsedOnCurrent
+      });
+    }
+
+    // Update Theo Fact-Check strip persistently
+    els.factBody.innerHTML = `<strong>${hero.name}</strong>：${hero.note}`;
+
+    // Advance fast for crisp speedrun feel
+    const nextIdx = currentIdx + 1;
+    // Lock buttons briefly during 160ms transition
+    els.optionsGrid.querySelectorAll(".opt-btn").forEach(b => b.disabled = true);
+
+    setTimeout(() => {
+      if (nextIdx >= queue.length) {
+        finishRun();
+      } else {
+        currentIdx = nextIdx;
+        renderQuestion();
+      }
+    }, 160);
+  }
+
+  function getRank(totalMs, wrong) {
+    if (totalMs < 11500 && wrong === 0) return { g: "S+", t: "速通怪", c: "这手速和机制库可以去打 Any% 世界纪录了。" };
+    if (totalMs < 17500) return { g: "S", t: "机制老手", c: "反应在线，对英雄机制确实门儿清。" };
+    if (totalMs < 26000) return { g: "A", t: "合格群友", c: "比在群里抢答稳多了，还能再压几秒。" };
+    if (totalMs < 38000) return { g: "B", t: "半云玩家", c: "能认出来，但机制细节还得多看两眼。" };
+    return { g: "C", t: "差点串台DC", c: "手慢或者罚时太多了，再刷一把吧。" };
+  }
+
+  function finishRun() {
+    stopTimerLoop();
+    runState = "done";
+    const finalTotal = (performance.now() - startTime) + penaltyMs;
+    els.timerDisplay.textContent = fmtTime(finalTotal);
+    els.progressFill.style.width = "100%";
+    els.statusDot.className = "status-dot done";
+    els.statusText.textContent = "FINISHED · 速通完成";
+    beep("finish");
+
+    // PB Check
+    const prevPB = loadPB(mode);
+    const isNewPB = !prevPB || finalTotal < prevPB.totalMs;
+    if (isNewPB) {
+      savePB(mode, {
+        totalMs: finalTotal,
+        splits: splits.map(s => s.splitMs)
+      });
+      els.timerDisplay.className = "timer-readout pb";
+      els.newPbBadge.classList.remove("hidden");
+    } else {
+      els.timerDisplay.className = "timer-readout";
+      els.newPbBadge.classList.add("hidden");
+    }
+    updateHUDStatic();
+    renderSplits();
+
+    // Stats
+    const acc = Math.round((10 / Math.max(10, totalAttempts)) * 100);
+    const timedSplits = splits.filter(s => !s.launch && s.splitMs > 0);
+    const avgMs = timedSplits.length
+      ? Math.round(timedSplits.reduce((a, b) => a + b.splitMs, 0) / timedSplits.length)
+      : 0;
+    const bestSplit = timedSplits.length
+      ? timedSplits.reduce((min, s) => s.splitMs < min.splitMs ? s : min, timedSplits[0])
+      : null;
+
+    const rank = getRank(finalTotal, wrongClicks);
+    els.rankGrade.textContent = rank.g;
+    els.rankLabel.textContent = `${rank.g} · ${rank.t}`;
+    els.rankComment.textContent = rank.c;
+    els.resTotal.textContent = fmtTime(finalTotal);
+    els.resAcc.textContent = `${acc}%`;
+    els.resAvg.textContent = `${avgMs}ms`;
+    els.resBest.textContent = bestSplit ? `${fmtSec(bestSplit.splitMs)} ${bestSplit.hero.name}` : "--";
+
+    // Review list
+    const frag = document.createDocumentFragment();
+    splits.forEach((s, i) => {
+      const item = document.createElement("div");
+      item.className = "review-item";
+      const timeLabel = s.launch ? "开表题" : fmtSec(s.splitMs);
+      const errTag = s.wrong > 0 ? ` · 错${s.wrong}次` : "";
+      item.innerHTML = `
+        <div class="review-top">
+          <div class="review-hero">
+            <span style="font-family:var(--mono);color:var(--text-muted)">#${String(i + 1).padStart(2, "0")}</span>
+            <span>${s.hero.emoji}</span>
+            <span>${s.hero.name}</span>
+            <span class="opt-role role-${s.hero.roleKey}">${s.hero.role}</span>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:${s.wrong > 0 ? "var(--red)" : "var(--green)"}">${timeLabel}${errTag}</span>
+        </div>
+        <div class="review-note">${s.hero.note}</div>
+      `;
+      frag.appendChild(item);
+    });
+    els.reviewList.innerHTML = "";
+    els.reviewList.appendChild(frag);
+
+    els.switchHardcoreBtn.textContent = mode === "hardcore" ? "切回群聊 #1229" : "切纯机制盲猜";
+    els.playView.classList.add("hidden");
+    els.resultView.classList.remove("hidden");
+  }
+
+  // Codex Modal
+  function buildCodex() {
+    const frag = document.createDocumentFragment();
+    HEROES.forEach(h => {
+      const card = document.createElement("div");
+      card.className = "codex-card";
+      card.innerHTML = `
+        <div class="codex-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:18px;">${h.emoji}</span>
+            <strong style="font-size:14px;">${h.name}</strong>
+            <span class="opt-role role-${h.roleKey}">${h.role}</span>
+          </div>
+          <button class="codex-copy" data-emoji="${h.emoji}" data-name="${h.name}">复制出题</button>
+        </div>
+        <div style="font-size:12px;color:#b4c0d8;">${h.mech}</div>
+        <div style="font-size:11px;color:var(--gold);opacity:0.9;">注：${h.note}</div>
+      `;
+      card.querySelector(".codex-copy").addEventListener("click", (e) => {
+        const em = e.currentTarget.dataset.emoji;
+        copyText(`猜漫威争锋英雄：${em}`, `已复制 ${em}`);
+      });
+      frag.appendChild(card);
+    });
+    els.codexGrid.innerHTML = "";
+    els.codexGrid.appendChild(frag);
+  }
+
+  // Event Listeners
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => startRun(btn.dataset.mode));
+  });
+
+  els.resetBtn.addEventListener("click", () => startRun(mode));
+  els.retryBtn.addEventListener("click", () => startRun(mode));
+  els.hintBtn.addEventListener("click", revealHint);
+
+  els.soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    els.soundBtn.classList.toggle("on", soundOn);
+    els.soundBtn.textContent = soundOn ? "♪ 音效" : "✕ 静音";
+  });
+
+  els.switchHardcoreBtn.addEventListener("click", () => {
+    startRun(mode === "hardcore" ? "seed" : "hardcore");
+  });
+
+  els.copyResultBtn.addEventListener("click", () => {
+    const modeTag = mode === "seed" ? "Any% #1229" : mode === "hardcore" ? "纯机制盲猜" : "随机10题";
+    const text = `漫威争锋速通 [${modeTag}] ${els.resTotal.textContent} (${els.rankGrade.textContent}) | 准确率 ${els.resAcc.textContent} | 均速 ${els.resAvg.textContent} | 最快 ${els.resBest.textContent}`;
+    copyText(text, "战绩已复制，直接发群里");
+  });
+
+  els.openCodexBtn.addEventListener("click", () => els.codexModal.classList.add("open"));
+  els.closeCodexBtn.addEventListener("click", () => els.codexModal.classList.remove("open"));
+  els.codexModal.addEventListener("click", (e) => {
+    if (e.target === els.codexModal) els.codexModal.classList.remove("open");
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (els.codexModal.classList.contains("open")) {
+      if (e.key === "Escape") els.codexModal.classList.remove("open");
+      return;
+    }
+    if (e.key === "r" || e.key === "R") {
+      startRun(mode);
+      return;
+    }
+    if (runState === "done") return;
+    if (e.key === "h" || e.key === "H") {
+      revealHint();
+      return;
+    }
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= 4) {
+      const btns = els.optionsGrid.querySelectorAll(".opt-btn");
+      const target = btns[num - 1];
+      if (target && !target.disabled) target.click();
+    }
+  });
+
+  // Boot
+  buildCodex();
+  startRun("seed");
+})();
+</script>
+</body>
+</html>
