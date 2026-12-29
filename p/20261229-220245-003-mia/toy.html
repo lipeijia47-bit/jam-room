@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>搓手取暖</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1b33;touch-action:none;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#hint,#res{position:fixed;left:0;right:0;text-align:center;color:#fff;pointer-events:none}
+#hint{top:80px;font-size:26px;font-weight:900;line-height:1.5;text-shadow:0 3px 0 #0d1b33}
+#hint small{display:block;font-size:16px;font-weight:600;color:#bfe4ff}
+#res{top:0;bottom:0;display:none;background:rgba(10,25,50,.78);pointer-events:auto;padding-top:14vh}
+#res .t{font-size:34px;font-weight:900;color:#9fe3ff;text-shadow:0 3px 0 #0a1932}
+#res .s{font-size:60px;font-weight:900;margin:12px 0;color:#fff}
+#res .l{font-size:19px;line-height:1.6;padding:0 34px;color:#ffe9a8;font-weight:700}
+#res button{margin-top:34px;font-size:22px;font-weight:900;padding:14px 40px;border:0;border-radius:40px;background:#ff8a3d;color:#fff;box-shadow:0 5px 0 #b8501a}
+#res button:active{transform:translateY(4px);box-shadow:0 1px 0 #b8501a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">狂点屏幕搓手！<small>手一停，小人就冻成冰棍</small></div>
+<div id="res">
+  <div class="t" id="rt"></div>
+  <div class="s" id="rs"></div>
+  <div class="l" id="rl"></div>
+  <button id="rb">再冻一次</button>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const hint=document.getElementById('hint'),res=document.getElementById('res');
+let S=1,OX=0,OY=0,W=360,H=640,dpr=window.devicePixelRatio||1;
+function resize(){
+  W=cv.clientWidth||document.documentElement.clientWidth||innerWidth;
+  H=cv.clientHeight||document.documentElement.clientHeight||innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  S=Math.min(W/360,H/640);
+  OX=(W-360*S)/2;OY=(H-640*S)/2;
+}
+resize();addEventListener('resize',resize);
+
+let state='idle',heat=45,t=0,tapE=0,frozen=0,win=false,time=0,shake=0;
+let parts=[],words=[];
+const snow=[];for(let i=0;i<40;i++)snow.push({x:Math.random()*360,y:Math.random()*640,r:1+Math.random()*2,v:20+Math.random()*30});
+
+function lerp(a,b,k){return a+(b-a)*k}
+function mix(c1,c2,k){return 'rgb('+c1.map((v,i)=>Math.round(lerp(v,c2[i],k))).join(',')+')'}
+
+function tap(e){
+  if(state==='over')return;
+  if(state==='idle'){state='play';t=0;heat=45;hint.style.display='none'}
+  heat=Math.min(100,heat+5);tapE=1;
+  if(navigator.vibrate)navigator.vibrate(8);
+  for(let i=0;i<3;i++)parts.push({x:140+(Math.random()-.5)*30,y:370,vx:(Math.random()-.5)*40,vy:-40-Math.random()*50,l:1});
+  if(Math.random()<.35){
+    const w=['搓','搓搓','呼','暖'][Math.floor(Math.random()*4)];
+    words.push({x:90+Math.random()*100,y:340,w,l:1});
+  }
+}
+addEventListener('pointerdown',e=>{
+  if(e.target.id==='rb')return;
+  e.preventDefault();tap();
+},{passive:false});
+
+document.getElementById('rb').addEventListener('click',()=>{
+  res.style.display='none';hint.style.display='block';
+  state='idle';heat=45;t=0;frozen=0;win=false;parts=[];words=[];tapE=0;
+});
+
+function finish(w){
+  win=w;state='over';
+  if(navigator.vibrate)navigator.vibrate(w?[30]:[80,40,80]);
+  setTimeout(()=>{
+    const sec=Math.min(30,t).toFixed(1);
+    document.getElementById('rt').textContent=w?'你撑住了！':'冻成冰棍了';
+    document.getElementById('rs').textContent=sec+' 秒';
+    let l;
+    if(w)l='赢是赢了，但冰箱里的猫还是比你暖和';
+    else if(t<5)l='你还没有钻冰箱的猫反应快';
+    else if(t<12)l='杭州2度没暖气，你的手也没有';
+    else if(t<20)l='冰箱里的猫都比你暖和';
+    else l='差一点！猫在冰箱里偷偷笑你';
+    document.getElementById('rl').textContent=l;
+    res.style.display='block';
+  },900);
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+function drawFridge(){
+  ctx.fillStyle='#dfe8f0';rr(215,190,130,335,10);ctx.fill();
+  ctx.strokeStyle='#8fa3b8';ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle='#ffd77a';rr(228,203,104,309,6);ctx.fill();
+  const g=ctx.createRadialGradient(280,420,10,280,420,150);
+  g.addColorStop(0,'rgba(255,170,60,.7)');g.addColorStop(1,'rgba(255,170,60,0)');
+  ctx.fillStyle=g;ctx.fillRect(228,203,104,309);
+  ctx.fillStyle='#fff3cf';
+  ctx.fillRect(228,300,104,6);ctx.fillRect(228,400,104,6);ctx.fillRect(228,490,104,6);
+  ctx.fillStyle='#e85c5c';ctx.fillRect(240,276,16,24);
+  ctx.fillStyle='#6cc070';ctx.fillRect(262,282,14,18);
+  const by=Math.sin(t*2)*1.5;
+  ctx.fillStyle='#f29a3c';
+  ctx.beginPath();ctx.ellipse(280,468+by,34,22,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(262,448+by);ctx.lineTo(260,424+by);ctx.lineTo(278,440+by);ctx.fill();
+  ctx.beginPath();ctx.moveTo(298,448+by);ctx.lineTo(300,424+by);ctx.lineTo(282,440+by);ctx.fill();
+  ctx.beginPath();ctx.ellipse(280,448+by,22,17,0,0,7);ctx.fill();
+  ctx.strokeStyle='#5a3318';ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(271,448+by,4,.2,Math.PI-.2);ctx.stroke();
+  ctx.beginPath();ctx.arc(289,448+by,4,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle='#ff7a8a';ctx.beginPath();ctx.arc(280,454+by,2.5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='left';
+  ctx.globalAlpha=.6+.4*Math.sin(t*3);
+  ctx.fillText('z',300,425+by);ctx.font='bold 11px sans-serif';ctx.fillText('z',310,414+by);
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#c9d6e3';
+  ctx.beginPath();ctx.moveTo(215,190);ctx.lineTo(190,205);ctx.lineTo(190,510);ctx.lineTo(215,525);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#8fa3b8';ctx.lineWidth=3;ctx.stroke();
+}
+
+function drawPerson(){
+  const cold=1-heat/100;
+  const shiver=(state==='over'&&!win)?0:(cold>.4?Math.sin(t*60)*(cold-.4)*6:0);
+  ctx.save();ctx.translate(shiver,0);
+  const skin=mix([255,205,175],[170,215,255],Math.min(1,cold*1.2));
+  ctx.fillStyle='#35405a';rr(108,450,34,64,8);ctx.fill();rr(148,450,34,64,8);ctx.fill();
+  ctx.fillStyle='#222';rr(102,502,44,18,8);ctx.fill();rr(144,502,44,18,8);ctx.fill();
+  ctx.fillStyle='#e0473f';rr(78,285,134,180,40);ctx.fill();
+  ctx.strokeStyle='#b5302a';ctx.lineWidth=3;
+  for(let y=325;y<460;y+=38){ctx.beginPath();ctx.moveTo(84,y);ctx.lineTo(206,y);ctx.stroke()}
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(145,240,44,0,7);ctx.fill();
+  ctx.fillStyle='#3a6fd8';
+  ctx.beginPath();ctx.arc(145,232,46,Math.PI,0);ctx.fill();
+  rr(98,226,94,14,6);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(145,184,10,0,7);ctx.fill();
+  ctx.fillStyle='#222';
+  if(cold>.7){
+    ctx.lineWidth=3;ctx.strokeStyle='#222';ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(122,250);ctx.lineTo(136,250);ctx.moveTo(154,250);ctx.lineTo(168,250);ctx.stroke();
+  }else{
+    ctx.beginPath();ctx.arc(128,250,4.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(162,250,4.5,0,7);ctx.fill();
+  }
+  ctx.fillStyle=mix([255,120,110],[120,170,255],cold);
+  ctx.beginPath();ctx.arc(145,262,5,0,7);ctx.fill();
+  ctx.strokeStyle='#222';ctx.lineWidth=3;ctx.beginPath();
+  if(cold>.5){ctx.moveTo(133,276);ctx.lineTo(137,272);ctx.lineTo(141,276);ctx.lineTo(145,272);ctx.lineTo(149,276);ctx.lineTo(153,272);ctx.lineTo(157,276)}
+  else ctx.arc(145,272,8,.2,Math.PI-.2);
+  ctx.stroke();
+  const rub=Math.sin(t*32)*14*Math.min(1,tapE);
+  ctx.fillStyle=skin;
+  ctx.beginPath();ctx.arc(128+rub,372,15,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(162-rub,372,15,0,7);ctx.fill();
+  ctx.fillStyle='#c93a33';
+  rr(88,355,34,30,12);ctx.fill();rr(168,355,34,30,12);ctx.fill();
+  ctx.restore();
+}
+
+function drawIce(){
+  const k=Math.min(1,frozen);
+  ctx.save();
+  ctx.globalAlpha=.75*k;
+  ctx.fillStyle='#a6ddff';
+  rr(60,150*(1-k)+150*k-0,170,380,26);
+  ctx.fill();
+  ctx.globalAlpha=k;
+  ctx.strokeStyle='#e8f8ff';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(78,190);ctx.lineTo(78,260);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(210,300);ctx.lineTo(210,370);ctx.stroke();
+  ctx.fillStyle='#d6f2ff';
+  for(let i=0;i<5;i++){const x=75+i*35;ctx.beginPath();ctx.moveTo(x,530);ctx.lineTo(x+12,530);ctx.lineTo(x+6,552+(i%2)*10);ctx.fill()}
+  ctx.restore();
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  t+=state==='over'?0:(state==='play'?dt:0);
+  if(state==='idle')time+=dt;
+  if(state==='play'){
+    tapE=Math.max(0,tapE-dt*3);
+    heat-=(24+t*0.9)*dt;
+    if(heat<=0){heat=0;frozen=0.001;finish(false)}
+    else if(t>=30){finish(true)}
+  }
+  if(state==='over'&&!win)frozen=Math.min(1,frozen+dt*3);
+  tapE=Math.max(0,tapE-dt*(state==='play'?0:3));
+  const tt=t;if(state==='idle')t=time;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#0d1b33';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
+  const bg=ctx.createLinearGradient(0,0,0,640);
+  bg.addColorStop(0,'#16294d');bg.addColorStop(1,'#223a66');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,360,640);
+  ctx.fillStyle='#e8f4ff';ctx.globalAlpha=.7;
+  for(const s of snow){s.y+=s.v*dt;if(s.y>640){s.y=-5;s.x=Math.random()*360}ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#2c3f66';ctx.fillRect(0,520,360,120);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(145,522,70,10,0,0,7);ctx.fill();
+
+  drawFridge();
+  drawPerson();
+  if(frozen>0)drawIce();
+
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*1.4;
+    if(p.l<=0){parts.splice(i,1);continue}
+    ctx.globalAlpha=p.l*.8;ctx.fillStyle='#ffb04d';
+    ctx.beginPath();ctx.arc(p.x,p.y,4*p.l+1,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  ctx.font='900 24px sans-serif';ctx.textAlign='center';
+  for(let i=words.length-1;i>=0;i--){
+    const w=words[i];w.y-=60*dt;w.l-=dt*1.5;
+    if(w.l<=0){words.splice(i,1);continue}
+    ctx.globalAlpha=w.l;ctx.fillStyle='#ffd27a';ctx.fillText(w.w,w.x,w.y);
+  }
+  ctx.globalAlpha=1;
+
+  ctx.fillStyle='#fff';ctx.font='900 15px sans-serif';ctx.textAlign='left';
+  ctx.fillText('体温',40,34);
+  ctx.fillStyle='rgba(255,255,255,.2)';rr(40,42,280,18,9);ctx.fill();
+  const hk=heat/100;
+  ctx.fillStyle=mix([90,170,255],[255,120,40],hk);
+  if(hk>0.01){rr(40,42,Math.max(18,280*hk),18,9);ctx.fill()}
+  ctx.fillStyle='#fff';ctx.font='900 18px sans-serif';ctx.textAlign='right';
+  ctx.fillText('撑了 '+Math.min(30,tt).toFixed(1)+' / 30 秒',320,34);
+  if(state==='play'&&heat<30){
+    ctx.fillStyle='#ff6a6a';ctx.textAlign='center';ctx.font='900 22px sans-serif';
+    ctx.globalAlpha=.6+.4*Math.sin(now/80);ctx.fillText('快搓！要冻住了！',180,600);ctx.globalAlpha=1;
+  }
+  if(state==='idle'){
+    ctx.fillStyle='#ffd27a';ctx.textAlign='center';ctx.font='900 20px sans-serif';
+    ctx.globalAlpha=.6+.4*Math.sin(now/200);ctx.fillText('👆 点一下开始搓',180,600);ctx.globalAlpha=1;
+  }
+  t=tt;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
