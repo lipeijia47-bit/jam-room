@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>2026火柴续命挑战</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #0d1021;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Heiti SC", sans-serif;
+    touch-action: manipulation;
+  }
+
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    height: 100%;
+    height: 100dvh;
+    margin: 0 auto;
+    background: #141937;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-left: 3px solid #090b17;
+    border-right: 3px solid #090b17;
+  }
+
+  /* 波普网点底纹 */
+  .bg-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 50% 48%, rgba(45, 74, 180, 0.36) 0%, rgba(16, 20, 46, 0.94) 72%),
+      radial-gradient(rgba(255, 230, 0, 0.1) 1.5px, transparent 1.5px);
+    background-size: 100% 100%, 16px 16px;
+    z-index: 0;
+  }
+
+  /* 顶部警戒斜纹装饰条 */
+  .hazard-bar {
+    position: relative;
+    z-index: 5;
+    height: 10px;
+    width: 100%;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #ffe600,
+      #ffe600 12px,
+      #11131f 12px,
+      #11131f 24px
+    );
+    border-bottom: 3px solid #090b17;
+  }
+
+  /* 顶部信息区 */
+  .hud {
+    position: relative;
+    z-index: 5;
+    padding: 12px 16px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .top-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .tag-badge {
+    background: #ff3b30;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border: 2.5px solid #090b17;
+    box-shadow: 3px 3px 0 #090b17;
+    transform: rotate(-2deg);
+  }
+
+  .timer-pill {
+    background: #10142c;
+    color: #00f0ff;
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    padding: 3px 12px;
+    border: 2.5px solid #090b17;
+    box-shadow: 3px 3px 0 #090b17;
+    transform: rotate(1.5deg);
+    transition: transform 0.1s, background 0.15s, color 0.15s;
+  }
+
+  .timer-pill.urgent {
+    background: #ff3b30;
+    color: #ffe600;
+    animation: urgentPulse 0.25s infinite alternate;
+  }
+
+  @keyframes urgentPulse {
+    from { transform: rotate(1.5deg) scale(1); }
+    to { transform: rotate(1.5deg) scale(1.1); }
+  }
+
+  /* 核心大字：2026还剩 X 成 */
+  .headline-wrap {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    transform: skewX(-6deg);
+    margin-top: 2px;
+  }
+
+  .headline-text {
+    font-size: 28px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow:
+      -2px -2px 0 #090b17,
+       2px -2px 0 #090b17,
+      -2px  2px 0 #090b17,
+       2px  2px 0 #090b17,
+       0px  5px 0 #090b17;
+    letter-spacing: 0.5px;
+  }
+
+  .headline-num {
+    font-size: 54px;
+    line-height: 1;
+    font-weight: 900;
+    color: #ffe600;
+    font-variant-numeric: tabular-nums;
+    text-shadow:
+      -3px -3px 0 #090b17,
+       3px -3px 0 #090b17,
+      -3px  3px 0 #090b17,
+       3px  3px 0 #090b17,
+       0px  6px 0 #090b17;
+    display: inline-block;
+    min-width: 1.8ch;
+    text-align: center;
+    transition: transform 0.08s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+
+  .headline-num.pop {
+    transform: scale(1.24) rotate(-3deg);
+  }
+
+  .headline-num.over {
+    color: #00f0ff;
+  }
+
+  .headline-num.danger {
+    color: #ff473e;
+  }
+
+  .status-strip {
+    margin-top: 6px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .status-pill {
+    font-size: 13px;
+    font-weight: 900;
+    color: #090b17;
+    background: #00f0ff;
+    padding: 2px 10px;
+    border: 2px solid #090b17;
+    box-shadow: 2px 2px 0 #090b17;
+    transform: rotate(-1deg);
+    opacity: 0;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+
+  .status-pill.show {
+    opacity: 1;
+  }
+
+  .status-pill.warn {
+    background: #ff3b30;
+    color: #fff;
+  }
+
+  .status-pill.debt {
+    background: #ffe600;
+    color: #090b17;
+  }
+
+  /* 计时进度条 */
+  .time-track {
+    width: 100%;
+    height: 10px;
+    background: #0a0d1f;
+    border: 2.5px solid #090b17;
+    margin-top: 6px;
+    overflow: hidden;
+    box-shadow: 2px 2px 0 #090b17;
+  }
+
+  .time-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff3b30 0%, #ffe600 50%, #00f0ff 100%);
+    transform-origin: left center;
+    transition: transform 0.05s linear;
+  }
+
+  /* 舞台画布 */
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    z-index: 2;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 开局引导浮标 */
+  .start-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    background: #ffffff;
+    color: #090b17;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border: 3px solid #090b17;
+    box-shadow: 4px 4px 0 #090b17;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: hintBob 0.75s ease-in-out infinite alternate;
+    z-index: 4;
+  }
+
+  .start-hint::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    transform: translateX(-50%);
+    border-width: 10px 8px 0 8px;
+    border-style: solid;
+    border-color: #090b17 transparent transparent transparent;
+  }
+
+  @keyframes hintBob {
+    from { transform: translateX(-50%) translateY(0); }
+    to { transform: translateX(-50%) translateY(-7px); }
+  }
+
+  /* 底部大按钮区域 */
+  .controls {
+    position: relative;
+    z-index: 6;
+    padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tape-btn {
+    position: relative;
+    width: 100%;
+    height: 82px;
+    border: 4px solid #090b17;
+    background: #ffe600;
+    color: #090b17;
+    box-shadow: 0 8px 0 #090b17, 0 12px 24px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.04s ease, box-shadow 0.04s ease, background 0.08s;
+    outline: none;
+    touch-action: manipulation;
+  }
+
+  /* 按钮上的透明胶带反光斜带 */
+  .tape-btn::before {
+    content: "";
+    position: absolute;
+    top: -15px;
+    left: -30%;
+    width: 55%;
+    height: 150%;
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,0.55) 45%,
+      rgba(0,240,255,0.35) 60%,
+      rgba(255,255,255,0) 100%
+    );
+    transform: skewX(-25deg);
+    pointer-events: none;
+    animation: btnShine 2.2s infinite;
+  }
+
+  @keyframes btnShine {
+    0% { left: -55%; }
+    45% { left: 120%; }
+    100% { left: 120%; }
+  }
+
+  .tape-btn:active,
+  .tape-btn.pressed {
+    transform: translateY(6px) scale(0.985);
+    box-shadow: 0 2px 0 #090b17, 0 4px 10px rgba(0, 0, 0, 0.4);
+    background: #fff266;
+  }
+
+  .tape-btn-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .tape-btn-label {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.7);
+  }
+
+  .tape-btn-sub {
+    position: absolute;
+    right: 10px;
+    bottom: 5px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #090b17;
+    opacity: 0.72;
+  }
+
+  .tap-counter-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.68);
+    padding: 0 4px;
+  }
+
+  .tap-counter-bar b {
+    color: #00f0ff;
+  }
+
+  /* 结果页叠加层（半透明不挡住火柴战绩，方便截图） */
+  .result-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease;
+    background: linear-gradient(
+      180deg,
+      rgba(13, 16, 33, 0.9) 0%,
+      rgba(13, 16, 33, 0.12) 32%,
+      rgba(13, 16, 33, 0.18) 60%,
+      rgba(13, 16, 33, 0.94) 84%
+    );
+  }
+
+  .result-layer.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .result-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+
+  .result-kicker {
+    display: inline-block;
+    background: #090b17;
+    color: #00f0ff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border: 2px solid #00f0ff;
+    margin-bottom: 8px;
+  }
+
+  .result-score {
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 900;
+    color: #ffe600;
+    transform: skewX(-6deg);
+    text-shadow:
+      -3px -3px 0 #090b17,
+       3px -3px 0 #090b17,
+      -3px  3px 0 #090b17,
+       3px  3px 0 #090b17,
+       0px  6px 0 #090b17;
+  }
+
+  .result-score.ash {
+    color: #ff473e;
+    font-size: 42px;
+  }
+
+  .result-stats {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-chip {
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid #090b17;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    box-shadow: 2px 2px 0 #090b17;
+  }
+
+  .stat-chip span {
+    color: #ffe600;
+  }
+
+  /* 盖章印记 */
+  .stamp {
+    position: absolute;
+    right: 6px;
+    top: 84px;
+    border: 4px solid #ff3b30;
+    color: #ff3b30;
+    background: rgba(255, 59, 48, 0.12);
+    font-size: 17px;
+    font-weight: 900;
+    padding: 5px 10px;
+    letter-spacing: 1px;
+    transform: rotate(14deg) scale(1.8);
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 2px rgba(255, 59, 48, 0.35);
+    transition: transform 0.22s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.18s;
+  }
+
+  .result-layer.show .stamp {
+    transform: rotate(14deg) scale(1);
+    opacity: 1;
+  }
+
+  .stamp.good {
+    border-color: #00f0ff;
+    color: #00f0ff;
+    background: rgba(0, 240, 255, 0.12);
+    box-shadow: inset 0 0 0 2px rgba(0, 240, 255, 0.35);
+  }
+
+  .stamp.gold {
+    border-color: #ffe600;
+    color: #ffe600;
+    background: rgba(255, 230, 0, 0.14);
+    box-shadow: inset 0 0 0 2px rgba(255, 230, 0, 0.35);
+  }
+
+  .result-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* 损人台词气泡 */
+  .roast-bubble {
+    position: relative;
+    width: 100%;
+    background: #ffffff;
+    color: #090b17;
+    border: 3.5px solid #090b17;
+    box-shadow: 5px 5px 0 #090b17;
+    padding: 13px 16px;
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 900;
+    text-align: center;
+    transform: rotate(-1deg);
+  }
+
+  .roast-bubble::before {
+    content: "“";
+    position: absolute;
+    left: 8px;
+    top: -10px;
+    font-size: 34px;
+    line-height: 1;
+    color: #ff3b30;
+  }
+
+  .replay-btn {
+    width: 100%;
+    height: 58px;
+    background: #00f0ff;
+    color: #090b17;
+    border: 4px solid #090b17;
+    box-shadow: 0 6px 0 #090b17;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.06s, box-shadow 0.06s, opacity 0.15s;
+  }
+
+  .replay-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #090b17;
+  }
+
+  .replay-btn:disabled {
+    opacity: 0.45;
+  }
+
+  .footer-mark {
+    font-size: 11px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 1px;
+  }
+
+  /* 屏幕抖动 */
+  .shake-sm {
+    animation: shakeSm 0.11s linear;
+  }
+  .shake-lg {
+    animation: shakeLg 0.3s linear;
+  }
+
+  @keyframes shakeSm {
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(-3px, 2px); }
+    66% { transform: translate(3px, -2px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  @keyframes shakeLg {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-8px, 4px); }
+    40% { transform: translate(8px, -4px); }
+    60% { transform: translate(-5px, -3px); }
+    80% { transform: translate(5px, 3px); }
+    100% { transform: translate(0, 0); }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bg-pattern"></div>
+  <div class="hazard-bar"></div>
+
+  <header class="hud" id="hud">
+    <div class="top-row">
+      <div class="tag-badge">5秒硬核续命</div>
+      <div class="timer-pill" id="timerText">5.00s</div>
+    </div>
+
+    <div class="headline-wrap">
+      <span class="headline-text">2026还剩</span>
+      <span class="headline-num" id="percentNum">1.2</span>
+      <span class="headline-text">成</span>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-pill" id="statusPill">胶带反光也是本事</div>
+    </div>
+
+    <div class="time-track">
+      <div class="time-fill" id="timeFill"></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="start-hint" id="startHint">快烧没了！狂点下面缠胶带</div>
+  </main>
+
+  <footer class="controls" id="controls">
+    <button class="tape-btn" id="tapeBtn" type="button" aria-label="缠胶带">
+      <svg class="tape-btn-icon" viewBox="0 0 48 48" fill="none">
+        <circle cx="22" cy="24" r="16" fill="#00F0FF" stroke="#090B17" stroke-width="3.5"/>
+        <circle cx="22" cy="24" r="7" fill="#FFE600" stroke="#090B17" stroke-width="3.5"/>
+        <path d="M24 10 L44 10 L42 14 L44 18 L42 22 L44 26 L34 26" fill="#DDF9FF" stroke="#090B17" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M29 14 L38 14" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="tape-btn-label" id="btnLabel">缠胶带！</span>
+      <span class="tape-btn-sub" id="btnSub">点一下开冲</span>
+    </button>
+    <div class="tap-counter-bar">
+      <span>已缠胶带 <b id="tapCount">0</b> 圈</span>
+      <span>火柴总长 <b id="segCount">1</b> 根</span>
+    </div>
+  </footer>
+
+  <!-- 结果页 -->
+  <section class="result-layer" id="resultLayer">
+    <div class="result-top">
+      <div class="result-kicker">2026火柴续命挑战 · 现场鉴真</div>
+      <div class="result-score" id="resultScore">2026还剩 9.2 成</div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="stamp" id="resultStamp">胶带算本事</div>
+    </div>
+
+    <div class="result-bottom">
+      <div class="roast-bubble" id="roastText">九成稳了！谁敢说胶带反光不算数？</div>
+      <button class="replay-btn" id="replayBtn" type="button">不服再来 5 秒</button>
+      <div class="footer-mark">截图甩群里 · 胶带反光概不负责</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const appEl = document.getElementById('app');
+  const hudEl = document.getElementById('hud');
+  const controlsEl = document.getElementById('controls');
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const timerText = document.getElementById('timerText');
+  const timeFill = document.getElementById('timeFill');
+  const percentNum = document.getElementById('percentNum');
+  const statusPill = document.getElementById('statusPill');
+  const startHint = document.getElementById('startHint');
+  const tapeBtn = document.getElementById('tapeBtn');
+  const btnLabel = document.getElementById('btnLabel');
+  const btnSub = document.getElementById('btnSub');
+  const tapCountEl = document.getElementById('tapCount');
+  const segCountEl = document.getElementById('segCount');
+
+  const resultLayer = document.getElementById('resultLayer');
+  const resultScore = document.getElementById('resultScore');
+  const resultStats = document.getElementById('resultStats');
+  const resultStamp = document.getElementById('resultStamp');
+  const roastText = document.getElementById('roastText');
+  const replayBtn = document.getElementById('replayBtn');
+
+  // 游戏常量
+  const DURATION = 5.0;          // 5秒极限比手速
+  const START_VAL = 1.2;         // 开局只剩1.2成
+  const BURN_RATE = 1.65;        // 每秒烧掉1.65成
+  const ADD_VAL = 0.78;          // 每次缠胶带硬接0.78成
+  const PX_PER_VAL = 44;         // 每1成对应火柴像素长度
+
+  // 游戏状态
+  let state = 'idle'; // idle | playing | ended
+  let timeLeft = DURATION;
+  let taps = 0;
+  let burnedOut = false;
+  let segments = [];
+  let particles = [];
+  let popups = [];
+  let ashPile = [];
+  let lastFrame = performance.now();
+  let viewScale = 1;
+  let targetScale = 1;
+  let swayPhase = 0;
+  let flashAlpha = 0;
+  let endTimeStamp = 0;
+
+  // 音效引擎（纯前端合成，无需外部文件）
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTapeSound(pitchBoost = 0) {
+    if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      // 1) 嘶啦胶带撕裂白噪
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.065);
+      const noiseBuf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2400 + Math.min(pitchBoost * 45, 1600), now);
+      filter.Q.value = 1.6;
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.22, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(now);
+
+      // 2) 啪嗒贴合弹音
+      const osc = audioCtx.createOscillator();
+      const oGain = audioCtx.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 260 + Math.min(pitchBoost * 18, 420);
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.055);
+      oGain.gain.setValueAtTime(0.2, now);
+      oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(oGain);
+      oGain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    } catch (e) {}
+  }
+
+  function playEndSound(isAsh) {
+    if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      if (isAsh) {
+        // 烧成灰：下行滑音 + 嘶气
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.42);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      } else {
+        // 成功收尾：热血三连和弦
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'square';
+          const t = now + idx * 0.06;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.28);
+        });
+      }
+    } catch (e) {}
+  }
+
+  // 画布自适应高清缩放
+  let cw = 360, ch = 400;
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(240, rect.width);
+    ch = Math.max(220, rect.height);
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  // 初始化一局
+  function initGame() {
+    state = 'idle';
+    timeLeft = DURATION;
+    taps = 0;
+    burnedOut = false;
+    particles = [];
+    popups = [];
+    ashPile = [];
+    viewScale = 1;
+    targetScale = 1;
+    flashAlpha = 0;
+
+    // 底座上那根快烧完的 2026 残桩
+    segments = [
+      {
+        maxVal: START_VAL,
+        curVal: START_VAL,
+        angle: -0.04, // 微微歪着
+        isBase: true,
+        label: '2026',
+        tapeA: 0,
+        tapeB: 0,
+        pop: 1,
+        charred: true,
+        width: 15
+      }
+    ];
+
+    hudEl.style.opacity = '1';
+    controlsEl.style.opacity = '1';
+    controlsEl.style.pointerEvents = 'auto';
+    startHint.style.display = 'block';
+    resultLayer.classList.remove('show');
+    timerText.classList.remove('urgent');
+    btnLabel.textContent = '缠胶带！';
+    btnSub.textContent = '点一下开冲';
+    statusPill.className = 'status-pill';
+    statusPill.textContent = '';
+
+    updateHUD();
+  }
+
+  function getTotalVal() {
+    let sum = 0;
+    for (let i = 0; i < segments.length; i++) {
+      sum += Math.max(0, segments[i].curVal);
+    }
+    return sum;
+  }
+
+  // 计算每段火柴的起点/终点（用于火焰、粒子、相机缩放）
+  function computeTowerGeometry() {
+    const baseX = cw * 0.5;
+    const baseY = ch - 34;
+    let x = baseX;
+    let y = baseY;
+    let cumAngle = 0;
+    let minX = baseX - 40, maxX = baseX + 40;
+    let minY = baseY - 60;
+    const pts = [];
+
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      // 越往上摇晃越滑稽
+      const sway = Math.sin(swayPhase * 3.8 + i * 0.55) * (0.012 + Math.min(i * 0.0028, 0.04));
+      cumAngle += seg.angle + (i > 0 ? sway : 0);
+      // 限制歪到屏幕外
+      cumAngle = Math.max(-0.55, Math.min(0.55, cumAngle));
+
+      const springLen = seg.pop < 1 ? (0.45 + 0.55 * easeOutBack(seg.pop)) : 1;
+      const len = Math.max(6, seg.curVal * PX_PER_VAL) * springLen;
+      const nx = x + Math.sin(cumAngle) * len;
+      const ny = y - Math.cos(cumAngle) * len;
+
+      pts.push({
+        seg,
+        x1: x, y1: y,
+        x2: nx, y2: ny,
+        angle: cumAngle,
+        len
+      });
+
+      minX = Math.min(minX, nx - 35);
+      maxX = Math.max(maxX, nx + 35);
+      minY = Math.min(minY, ny - 55);
+      x = nx;
+      y = ny;
+    }
+
+    return { baseX, baseY, tipX: x, tipY: y, minX, maxX, minY, pts };
+  }
+
+  function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  const TAP_WORDS = [
+    '啪!', '嘶啦!', '再缠一圈!', '反光了!', '硬接!', '算九成!', '别烧了!', '续上了!', '胶带焊死!'
+  ];
+  const DEBT_WORDS = [
+    '赊2027!', '利息咋还?', '预支明年!', '时间盗贼!', '胶带成精!'
+  ];
+
+  // 点击“缠胶带”
+  function doTapeTap() {
+    if (state === 'ended') return;
+    ensureAudio();
+
+    if (state === 'idle') {
+      state = 'playing';
+      timeLeft = DURATION;
+      startHint.style.display = 'none';
+      btnLabel.textContent = '狂点缠胶带！';
+      btnSub.textContent = '手别停！';
+    }
+
+    taps++;
+    playTapeSound(taps);
+
+    // 计算当前总歪度，让新火柴故意歪歪扭扭但又尽量在画面里曲折向上
+    let curLean = 0;
+    for (let i = 0; i < segments.length; i++) curLean += segments[i].angle;
+    let dir = (taps % 2 === 0 ? 1 : -1);
+    if (curLean > 0.28) dir = -1;
+    if (curLean < -0.28) dir = 1;
+    const tilt = dir * (0.11 + Math.random() * 0.17);
+
+    const totalAfter = getTotalVal() + ADD_VAL;
+    let stickLabel = '2026续';
+    if (totalAfter >= 20) stickLabel = '借2028';
+    else if (totalAfter >= 10) stickLabel = '借2027';
+    else if (taps % 3 === 0) stickLabel = '硬接';
+
+    segments.push({
+      maxVal: ADD_VAL,
+      curVal: ADD_VAL,
+      angle: tilt,
+      isBase: false,
+      label: stickLabel,
+      tapeA: (Math.random() - 0.5) * 0.9,
+      tapeB: (Math.random() - 0.5) * 0.9 + (Math.random() > 0.5 ? 0.55 : -0.55),
+      pop: 0,
+      charred: false,
+      width: 13 + Math.random() * 2
+    });
+
+    // 视觉反馈：闪光 + 轻微震动 + 大数字弹跳
+    flashAlpha = 0.26;
+    percentNum.classList.remove('pop');
+    void percentNum.offsetWidth;
+    percentNum.classList.add('pop');
+
+    appEl.classList.remove('shake-sm');
+    void appEl.offsetWidth;
+    appEl.classList.add('shake-sm');
+
+    // 在接头处爆出胶带反光星芒与文字气泡
+    const geo = computeTowerGeometry();
+    const joint = geo.pts.length >= 2 ? geo.pts[geo.pts.length - 1] : { x1: geo.tipX, y1: geo.tipY };
+    spawnTapeBurst(joint.x1, joint.y1);
+
+    const wordPool = totalAfter > 10.2 ? DEBT_WORDS : TAP_WORDS;
+    const word = wordPool[Math.floor(Math.random() * wordPool.length)];
+    popups.push({
+      x: joint.x1 + (Math.random() - 0.5) * 70,
+      y: joint.y1 - 10,
+      vx: (Math.random() - 0.5) * 55,
+      vy: -75 - Math.random() * 35,
+      text: word,
+      color: totalAfter > 10.2 ? '#00f0ff' : (taps % 2 === 0 ? '#ffe600' : '#ffffff'),
+      life: 1
+    });
+
+    updateHUD();
+  }
+
+  function spawnTapeBurst(x, y) {
+    // 冰蓝白胶带反光粒子
+    for (let i = 0; i < 9; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 55 + Math.random() * 120;
+      particles.push({
+        type: 'glint',
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 20,
+        size: 3 + Math.random() * 5,
+        color: i % 2 === 0 ? '#ffffff' : '#00f0ff',
+        life: 1,
+        decay: 2.6 + Math.random() * 1.4
+      });
+    }
+  }
+
+  function spawnBurnParticles(x, y, intensity = 1) {
+    // 烟雾
+    if (Math.random() < 0.45 * intensity) {
+      particles.push({
+        type: 'smoke',
+        x: x + (Math.random() - 0.5) * 10,
+        y: y - 8,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -35 - Math.random() * 28,
+        size: 6 + Math.random() * 8,
+        life: 1,
+        decay: 0.9 + Math.random() * 0.5
+      });
+    }
+    // 火星
+    if (Math.random() < 0.35 * intensity) {
+      particles.push({
+        type: 'spark',
+        x: x + (Math.random() - 0.5) * 8,
+        y: y - 4,
+        vx: (Math.random() - 0.5) * 65,
+        vy: -55 - Math.random() * 65,
+        size: 2.5 + Math.random() * 2.5,
+        color: Math.random() > 0.4 ? '#ffe600' : '#ff5522',
+        life: 1,
+        decay: 2.2 + Math.random()
+      });
+    }
+  }
+
+  function spawnAshExplosion(x, y) {
+    for (let i = 0; i < 28; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 35 + Math.random() * 120;
+      particles.push({
+        type: 'ash',
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        size: 3 + Math.random() * 6,
+        color: i % 3 === 0 ? '#555c78' : '#1b1f33',
+        life: 1,
+        decay: 0.7 + Math.random() * 0.6
+      });
+    }
+    // 底座落一堆黑灰
+    ashPile = [];
+    for (let i = 0; i < 18; i++) {
+      ashPile.push({
+        dx: (Math.random() - 0.5) * 68,
+        dy: -Math.random() * 12,
+        r: 4 + Math.random() * 9,
+        c: i % 2 === 0 ? '#24293d' : '#121524'
+      });
+    }
+  }
+
+  // 结束游戏
+  function finishGame(isAsh) {
+    if (state === 'ended') return;
+    state = 'ended';
+    burnedOut = isAsh;
+    endTimeStamp = performance.now();
+
+    playEndSound(isAsh);
+    appEl.classList.remove('shake-lg');
+    void appEl.offsetWidth;
+    appEl.classList.add('shake-lg');
+
+    const finalVal = isAsh ? 0 : getTotalVal();
+    const displayVal = finalVal.toFixed(1);
+
+    // 隐藏顶部和按钮，把整个舞台留给截图战绩
+    hudEl.style.opacity = '0';
+    controlsEl.style.opacity = '0';
+    controlsEl.style.pointerEvents = 'none';
+    startHint.style.display = 'none';
+
+    // 文案分档（损人但好笑）
+    let stampText = '';
+    let stampClass = 'stamp';
+    let roast = '';
+
+    if (isAsh || finalVal <= 0.05) {
+      resultScore.textContent = '2026 烧成灰了';
+      resultScore.classList.add('ash');
+      stampText = '直接火化';
+      roast = '手速比今年过得还慢，胶带没沾上人先没了。';
+    } else {
+      resultScore.textContent = `2026还剩 ${displayVal} 成`;
+      resultScore.classList.remove('ash');
+
+      if (finalVal < 5.0) {
+        stampText = '续了个寂寞';
+        roast = '就续这么点？猫路过叼两口就没了。';
+      } else if (finalVal < 8.8) {
+        stampText = '勉强续命';
+        stampClass = 'stamp gold';
+        roast = '胶带缠得比我还歪，也就自己哄自己。';
+      } else if (finalVal <= 10.5) {
+        stampText = '九成稳了';
+        stampClass = 'stamp good';
+        roast = '胶带反光怎么了？能点着就得投1！';
+      } else if (finalVal < 17.5) {
+        stampText = '明显赊账';
+        stampClass = 'stamp gold';
+        roast = '都超十成了，赊2027的账利息你拿啥还？';
+      } else {
+        stampText = '年度焊王';
+        stampClass = 'stamp good';
+        roast = '直接续到2028，时间管理局已经报警了。';
+      }
+    }
+
+    resultStamp.textContent = stampText;
+    resultStamp.className = stampClass;
+    roastText.textContent = roast;
+
+    const usedSticks = Math.max(0, segments.length - 1);
+    resultStats.innerHTML = isAsh
+      ? `<div class="stat-chip">挣扎了 <span>${taps}</span> 下</div><div class="stat-chip">耗时 <span>${(DURATION - timeLeft).toFixed(2)}s</span> 烧没</div>`
+      : `<div class="stat-chip">狂缠 <span>${taps}</span> 圈胶带</div><div class="stat-chip">硬接 <span>${usedSticks}</span> 根新火柴</div>`;
+
+    // 防误触：450ms 后才允许点重玩
+    replayBtn.disabled = true;
+    setTimeout(() => {
+      replayBtn.disabled = false;
+    }, 450);
+
+    resultLayer.classList.add('show');
+  }
+
+  function updateHUD() {
+    const val = getTotalVal();
+    percentNum.textContent = val.toFixed(1);
+
+    percentNum.classList.remove('over', 'danger');
+    if (val >= 10) percentNum.classList.add('over');
+    else if (val < 1.5) percentNum.classList.add('danger');
+
+    timerText.textContent = Math.max(0, timeLeft).toFixed(2) + 's';
+    timeFill.style.transform = `scaleX(${Math.max(0, timeLeft / DURATION)})`;
+
+    if (state === 'playing' && timeLeft <= 1.8) {
+      timerText.classList.add('urgent');
+    } else {
+      timerText.classList.remove('urgent');
+    }
+
+    tapCountEl.textContent = taps;
+    segCountEl.textContent = segments.length;
+
+    // 实时起哄标语
+    if (state === 'playing') {
+      if (val < 1.5) {
+        statusPill.textContent = '要烧成灰了！！快缠！！';
+        statusPill.className = 'status-pill show warn';
+      } else if (val >= 18) {
+        statusPill.textContent = '已预支2028！手速离谱！';
+        statusPill.className = 'status-pill show debt';
+      } else if (val >= 10.1) {
+        statusPill.textContent = '超10成了！开始赊2027的账！';
+        statusPill.className = 'status-pill show debt';
+      } else if (val >= 8.5) {
+        statusPill.textContent = '九成到手！胶带都反光了！';
+        statusPill.className = 'status-pill show';
+      } else if (taps >= 2) {
+        statusPill.textContent = '歪歪扭扭继续往上硬接！';
+        statusPill.className = 'status-pill show';
+      }
+    }
+  }
+
+  // ========== 绘制函数 ==========
+
+  function drawBasePedestal(bx, by) {
+    ctx.save();
+    ctx.translate(bx, by);
+
+    // 地面阴影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 82, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 波普漫画底座
+    ctx.fillStyle = '#232a4f';
+    ctx.strokeStyle = '#090b17';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-72, -4, 144, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // 底座文字
+    ctx.fillStyle = '#ffe600';
+    ctx.font = '900 12px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('2026 原装残桩座', 0, 9);
+
+    ctx.restore();
+  }
+
+  // 绘制一根火柴杆 + 烧焦段 + 顶部红火柴头
+  function drawMatchSegment(item, isTop) {
+    const { seg, x1, y1, angle, len } = item;
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+
+    const w = seg.width;
+    const halfW = w / 2;
+
+    // 1. 木质火柴杆主体
+    const woodGrad = ctx.createLinearGradient(-halfW, 0, halfW, 0);
+    if (seg.isBase) {
+      // 原装2026残桩偏焦黑木色
+      woodGrad.addColorStop(0, '#c89b63');
+      woodGrad.addColorStop(0.55, '#e8c48d');
+      woodGrad.addColorStop(1, '#9d713d');
+    } else {
+      // 新硬接的浅亮新木头，跟原装形成鲜明反差
+      woodGrad.addColorStop(0, '#f3d19c');
+      woodGrad.addColorStop(0.45, '#fff0cc');
+      woodGrad.addColorStop(1, '#d3a567');
+    }
+
+    ctx.fillStyle = woodGrad;
+    ctx.strokeStyle = '#090b17';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -len, w, len + 2, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. 如果是顶部正在燃烧的火柴，顶端画一截焦黑炭化层
+    if (isTop) {
+      const charH = Math.min(len * 0.65, seg.isBase ? 26 : 16);
+      const charGrad = ctx.createLinearGradient(0, -len, 0, -len + charH);
+      charGrad.addColorStop(0, '#161722');
+      charGrad.addColorStop(0.7, '#2d2838');
+      charGrad.addColorStop(1, 'rgba(45,40,56,0)');
+      ctx.fillStyle = charGrad;
+      ctx.fillRect(-halfW + 1.5, -len + 1.5, w - 3, charH);
+
+      // 焦炭红热余烬边
+      ctx.fillStyle = '#ff4d1a';
+      ctx.fillRect(-halfW + 2, -len + 1, w - 4, 4);
+    }
+
+    // 3. 新接火柴都保留显眼红火柴头（哪怕被下一根盖住也露出来，更有喜感！）
+    if (!seg.isBase && (!isTop || state === 'ended')) {
+      ctx.fillStyle = '#ff3329';
+      ctx.strokeStyle = '#090b17';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.ellipse(0, -len - 2, halfW * 1.18, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 火柴头高光点
+      ctx.fillStyle = '#ff9a8b';
+      ctx.beginPath();
+      ctx.ellipse(-2.5, -len - 5, 2.2, 3.8, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. 火柴杆上印字（2026 / 借2027）
+    if (len >= 24) {
+      ctx.save();
+      ctx.translate(0, -len * 0.48);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = seg.label.includes('2027') || seg.label.includes('2028') ? '#d92626' : '#1b1d2b';
+      ctx.font = '900 9.5px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(seg.label, 0, 0.5);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // 绘制高反光锯齿透明胶带（两条交叉缠在接头处）
+  function drawTapeJoint(x, y, baseAngle, tapeA, tapeB, pop) {
+    const scale = pop < 1 ? easeOutBack(pop) : 1;
+    drawSingleTapeStrip(x, y, baseAngle + tapeA, 48 * scale, 18 * scale);
+    drawSingleTapeStrip(x, y + 2, baseAngle + tapeB, 42 * scale, 15 * scale);
+  }
+
+  function drawSingleTapeStrip(x, y, angle, w, h) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const hw = w / 2;
+    const hh = h / 2;
+    const teeth = 4;
+
+    // 构造左右锯齿撕口路径
+    ctx.beginPath();
+    ctx.moveTo(-hw, -hh);
+    ctx.lineTo(hw, -hh);
+    // 右侧锯齿
+    for (let i = 0; i < teeth; i++) {
+      const ty1 = -hh + (h / teeth) * (i + 0.5);
+      const ty2 = -hh + (h / teeth) * (i + 1);
+      ctx.lineTo(hw - 3.5, ty1);
+      ctx.lineTo(hw, ty2);
+    }
+    ctx.lineTo(-hw, hh);
+    // 左侧锯齿
+    for (let i = teeth - 1; i >= 0; i--) {
+      const ty1 = -hh + (h / teeth) * (i + 0.5);
+      const ty2 = -hh + (h / teeth) * i;
+      ctx.lineTo(-hw + 3.5, ty1);
+      ctx.lineTo(-hw, ty2);
+    }
+    ctx.closePath();
+
+    // 胶带半透明冰蓝白主体
+    ctx.fillStyle = 'rgba(205, 246, 255, 0.42)';
+    ctx.fill();
+
+    // 明显斜向反光高光条（灵魂笑点：胶带反光！）
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.45, -hh - 2);
+    ctx.lineTo(-hw * 0.05, -hh - 2);
+    ctx.lineTo(-hw * 0.35, hh + 2);
+    ctx.lineTo(-hw * 0.75, hh + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(hw * 0.15, -hh - 2);
+    ctx.lineTo(hw * 0.34, -hh - 2);
+    ctx.lineTo(hw * 0.04, hh + 2);
+    ctx.lineTo(-hw * 0.15, hh + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 胶带轮廓线
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // 绘制顶部漫画跳动火苗
+  function drawFlame(x, y, t) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const wobble = Math.sin(t * 24) * 3.5;
+    const stretch = 1 + Math.sin(t * 31) * 0.12;
+
+    // 辉光
+    const glow = ctx.createRadialGradient(0, -16, 4, 0, -16, 46);
+    glow.addColorStop(0, 'rgba(255, 190, 0, 0.55)');
+    glow.addColorStop(0.5, 'rgba(255, 65, 30, 0.22)');
+    glow.addColorStop(1, 'rgba(255, 65, 30, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -16, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 外焰（粗黑描边漫画火）
+    ctx.fillStyle = '#ff3b24';
+    ctx.strokeStyle = '#090b17';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.bezierCurveTo(-18, -2, -16, -24, wobble, -42 * stretch);
+    ctx.bezierCurveTo(16, -24, 18, -2, 0, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 中焰（橙黄）
+    ctx.fillStyle = '#ffb800';
+    ctx.beginPath();
+    ctx.moveTo(0, 1);
+    ctx.bezierCurveTo(-11, -3, -9, -18, wobble * 0.7, -30 * stretch);
+    ctx.bezierCurveTo(9, -18, 11, -3, 0, 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // 内焰（亮白黄）
+    ctx.fillStyle = '#fff9c4';
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
+    ctx.bezierCurveTo(-5, -4, -5, -12, wobble * 0.3, -17 * stretch);
+    ctx.bezierCurveTo(5, -12, 5, -4, 0, -1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawAshPile(bx, by) {
+    ctx.save();
+    ctx.translate(bx, by - 2);
+    for (let i = 0; i < ashPile.length; i++) {
+      const a = ashPile[i];
+      ctx.fillStyle = a.c;
+      ctx.strokeStyle = '#090b17';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(a.dx, a.dy, a.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ========== 主循环 ==========
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    swayPhase += dt;
+
+    // 1. 推进逻辑
+    if (state === 'playing') {
+      timeLeft -= dt;
+
+      // 燃烧顶部火柴
+      let burnDebt = BURN_RATE * dt;
+      while (burnDebt > 0 && segments.length > 0) {
+        const top = segments[segments.length - 1];
+        if (top.curVal > burnDebt) {
+          top.curVal -= burnDebt;
+          burnDebt = 0;
+        } else {
+          burnDebt -= top.curVal;
+          // 这一截彻底烧完了
+          const geoBefore = computeTowerGeometry();
+          for (let k = 0; k < 6; k++) {
+            particles.push({
+              type: 'ash',
+              x: geoBefore.tipX,
+              y: geoBefore.tipY,
+              vx: (Math.random() - 0.5) * 80,
+              vy: -30 - Math.random() * 50,
+              size: 4 + Math.random() * 4,
+              color: '#222638',
+              life: 1,
+              decay: 1.4
+            });
+          }
+          segments.pop();
+        }
+      }
+
+      if (segments.length === 0) {
+        spawnAshExplosion(cw * 0.5, ch - 40);
+        updateHUD();
+        finishGame(true);
+      } else if (timeLeft <= 0) {
+        timeLeft = 0;
+        updateHUD();
+        finishGame(false);
+      } else {
+        updateHUD();
+      }
+    }
+
+    // 弹簧动画推进
+    for (let i = 0; i < segments.length; i++) {
+      if (segments[i].pop < 1) {
+        segments[i].pop = Math.min(1, segments[i].pop + dt * 7.5);
+      }
+    }
+
+    // 粒子与文字推进
+    const geo = computeTowerGeometry();
+    if (!burnedOut && segments.length > 0) {
+      if (state === 'playing') {
+        spawnBurnParticles(geo.tipX, geo.tipY, 1.35);
+      } else if (state === 'idle') {
+        spawnBurnParticles(geo.tipX, geo.tipY, 0.75);
+      } else if (state === 'ended' && Math.random() < 0.14) {
+        // 结束时顶部冒几缕得意小烟
+        particles.push({
+          type: 'smoke',
+          x: geo.tipX + (Math.random() - 0.5) * 6,
+          y: geo.tipY - 12,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -28 - Math.random() * 20,
+          size: 7 + Math.random() * 6,
+          life: 1,
+          decay: 0.75
+        });
+      }
+    } else if (burnedOut && Math.random() < 0.2) {
+      // 烧成灰后底座冒一缕悲伤青烟
+      particles.push({
+        type: 'smoke',
+        x: cw * 0.5 + (Math.random() - 0.5) * 12,
+        y: ch - 44,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -32 - Math.random() * 22,
+        size: 8 + Math.random() * 7,
+        life: 1,
+        decay: 0.65
+      });
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.type === 'ash') p.vy += 220 * dt;
+      if (p.type === 'smoke') p.size += 12 * dt;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const f = popups[i];
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.vy *= 0.94;
+      f.life -= dt * 1.45;
+      if (f.life <= 0) popups.splice(i, 1);
+    }
+
+    if (flashAlpha > 0) {
+      flashAlpha = Math.max(0, flashAlpha - dt * 1.8);
+    }
+
+    // 计算自动镜头缩放，保证整根歪扭火柴塔都能完整秀出来
+    const towerH = Math.max(120, geo.baseY - geo.minY + 36);
+    const availH = state === 'ended' ? ch * 0.54 : ch * 0.88;
+    const towerW = Math.max(120, geo.maxX - geo.minX + 60);
+    const scaleH = availH / towerH;
+    const scaleW = (cw * 0.9) / towerW;
+    targetScale = Math.min(1.08, Math.max(0.24, Math.min(scaleH, scaleW)));
+    viewScale += (targetScale - viewScale) * Math.min(1, dt * 8);
+
+    // 2. 渲染
+    ctx.clearRect(0, 0, cw, ch);
+
+    // 背景斜向速度线（狂点时热血感拉满）
+    if (state === 'playing' && taps > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.09)';
+      ctx.lineWidth = 2;
+      const offset = (now * 0.35) % 48;
+      for (let y = -48; y < ch + 48; y += 48) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + offset);
+        ctx.lineTo(cw, y - 35 + offset);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.save();
+    // 镜头锚点在底座正中，结果页略微往上挪避开底部台词气泡
+    const anchorY = state === 'ended' ? ch * 0.67 : geo.baseY;
+    ctx.translate(geo.baseX, anchorY);
+    ctx.scale(viewScale, viewScale);
+    ctx.translate(-geo.baseX, -geo.baseY);
+
+    // 底座
+    drawBasePedestal(geo.baseX, geo.baseY);
+
+    if (burnedOut) {
+      drawAshPile(geo.baseX, geo.baseY);
+    } else if (geo.pts.length > 0) {
+      // 先画所有火柴杆
+      for (let i = 0; i < geo.pts.length; i++) {
+        drawMatchSegment(geo.pts[i], i === geo.pts.length - 1);
+      }
+      // 再画每个接头处的透明反光胶带（盖在木杆外面，视觉最真实滑稽）
+      for (let i = 1; i < geo.pts.length; i++) {
+        const p = geo.pts[i];
+        drawTapeJoint(p.x1, p.y1, p.angle, p.seg.tapeA, p.seg.tapeB, p.seg.pop);
+      }
+      // 顶部的火苗（未结束时燃烧，结束时熄灭留烟）
+      if (state !== 'ended') {
+        drawFlame(geo.tipX, geo.tipY, now / 1000);
+      }
+    }
+
+    // 粒子渲染
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.type === 'smoke') {
+        ctx.fillStyle = 'rgba(200, 212, 238, 0.42)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'glint') {
+        // 四角星反光
+        ctx.translate(p.x, p.y);
+        ctx.fillStyle = p.color;
+        const r = p.size;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.6);
+        ctx.lineTo(r * 0.4, -r * 0.4);
+        ctx.lineTo(r * 1.6, 0);
+        ctx.lineTo(r * 0.4, r * 0.4);
+        ctx.lineTo(0, r * 1.6);
+        ctx.lineTo(-r * 0.4, r * 0.4);
+        ctx.lineTo(-r * 1.6, 0);
+        ctx.lineTo(-r * 0.4, -r * 0.4);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
+      ctx.restore();
+    }
+
+    // 漫画拟声词浮字
+    for (let i = 0; i < popups.length; i++) {
+      const f = popups[i];
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, f.life * 1.6);
+      ctx.translate(f.x, f.y);
+      ctx.rotate(-0.08);
+      ctx.font = '900 18px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#090b17';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // 缠胶带瞬间微闪
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(0, 240, 255, ${flashAlpha * 0.35})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // ========== 交互绑定（零延迟支持双指连点） ==========
+  tapeBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    tapeBtn.classList.add('pressed');
+    doTapeTap();
+  });
+
+  const releaseBtn = () => tapeBtn.classList.remove('pressed');
+  tapeBtn.addEventListener('pointerup', releaseBtn);
+  tapeBtn.addEventListener('pointercancel', releaseBtn);
+  tapeBtn.addEventListener('pointerleave', releaseBtn);
+
+  // 允许点舞台任意地方也能缠（照顾紧急猛拍屏幕的玩家）
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state === 'playing') {
+      e.preventDefault();
+      doTapeTap();
+    }
+  });
+
+  // 键盘空格兜底
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.repeat) {
+      e.preventDefault();
+      if (state !== 'ended') {
+        tapeBtn.classList.add('pressed');
+        doTapeTap();
+      } else if (!replayBtn.disabled) {
+        initGame();
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') tapeBtn.classList.remove('pressed');
+  });
+
+  replayBtn.addEventListener('click', () => {
+    if (replayBtn.disabled) return;
+    ensureAudio();
+    initGame();
+  });
+
+  // 启动
+  resizeCanvas();
+  initGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
