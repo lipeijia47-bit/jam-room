@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>手机月租排位器</title>
+<style>
+  :root {
+    --shell: #e7e4dc;
+    --shell-dark: #d2cec3;
+    --shell-light: #f6f4ee;
+    --ink: #1e201e;
+    --muted: #6c6a63;
+    --screen-bg: #101513;
+    --accent: #39ff88;
+    --accent-dim: rgba(57, 255, 136, 0.16);
+    --btn-orange: #ff5522;
+    --btn-orange-dark: #c9380d;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #232524;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+  }
+
+  /* 工业仪器机身 */
+  .device {
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    max-height: 860px;
+    background: linear-gradient(180deg, var(--shell-light) 0%, var(--shell) 12%, var(--shell) 90%, var(--shell-dark) 100%);
+    display: flex;
+    flex-direction: column;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  @media (min-width: 460px) {
+    .device {
+      height: 94dvh;
+      border-radius: 26px;
+      border: 2px solid #bbb7ac;
+    }
+  }
+
+  /* 顶部面板标牌 */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .led-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent), inset 0 1px 2px rgba(255,255,255,0.7);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .device-title {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #252725;
+  }
+
+  .device-sub {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #dad6cc;
+    padding: 2px 6px;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.12);
+  }
+
+  .sound-btn {
+    border: none;
+    background: #dad6cc;
+    color: #353734;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #b7b3a7, inset 0 1px 0 rgba(255,255,255,0.6);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sound-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #b7b3a7;
+  }
+  .sound-btn.off {
+    color: #8b887f;
+    background: #cfcbc0;
+  }
+
+  /* 凹陷主显示屏 */
+  .screen-bezel {
+    flex: 1;
+    min-height: 240px;
+    background: #222523;
+    border-radius: 16px;
+    padding: 7px;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.65), 0 1px 0 rgba(255,255,255,0.85);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .screen {
+    flex: 1;
+    background: var(--screen-bg);
+    border-radius: 11px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 13px 10px;
+    box-shadow: inset 0 0 28px rgba(0,0,0,0.85);
+  }
+
+  /* 示波器网格 + 扫描线 */
+  .screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.16) 0px,
+      rgba(0,0,0,0.16) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* 警报红边 */
+  .alarm-border {
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-radius: 11px;
+    pointer-events: none;
+    z-index: 5;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .screen.danger .alarm-border {
+    border-color: rgba(255, 52, 78, 0.85);
+    box-shadow: inset 0 0 22px rgba(255, 42, 75, 0.35);
+    animation: alarmPulse 0.7s infinite alternate;
+  }
+  @keyframes alarmPulse {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+  }
+
+  .screen.shake {
+    animation: screenShake 0.22s ease-out;
+  }
+  @keyframes screenShake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-3px, 2px); }
+    50% { transform: translate(3px, -2px); }
+    75% { transform: translate(-2px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* 画布层：掉落8元卡堆叠 */
+  #simCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .screen-top, .screen-center, .screen-stats {
+    position: relative;
+    z-index: 3;
+  }
+
+  .screen-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    background: rgba(16, 21, 19, 0.72);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .price-num {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 12px var(--accent-dim);
+  }
+
+  .price-unit {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .badge-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #0b110e;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 12px var(--accent-dim);
+  }
+
+  /* 大字段位 */
+  .screen-center {
+    text-align: center;
+    margin: auto 0;
+    padding: 6px 8px;
+    background: radial-gradient(ellipse at center, rgba(16, 21, 19, 0.86) 0%, rgba(16, 21, 19, 0.52) 65%, transparent 100%);
+    border-radius: 12px;
+  }
+
+  .rank-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .rank-name {
+    font-size: clamp(32px, 10vw, 44px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--accent);
+    text-shadow: 0 0 18px var(--accent-dim), 0 3px 0 rgba(0,0,0,0.85);
+    letter-spacing: 1px;
+    transform-origin: center;
+  }
+
+  .rank-pop {
+    animation: popBounce 0.3s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  @keyframes popBounce {
+    0% { transform: scale(0.76); opacity: 0.6; }
+    60% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  .rank-eq-hero {
+    margin-top: 8px;
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rank-eq-hero strong {
+    color: var(--accent);
+    font-size: 17px;
+    margin: 0 2px;
+  }
+
+  /* 底部三项精密换算 */
+  .screen-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(12, 16, 14, 0.85);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 7px 6px;
+  }
+
+  .stat-cell {
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    padding: 0 2px;
+  }
+  .stat-cell:last-child {
+    border-right: none;
+  }
+
+  .stat-k {
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 2px;
+  }
+
+  .stat-v {
+    font-size: 13px;
+    font-weight: 900;
+    color: #f3f7f4;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 毒舌液晶副屏 */
+  .roast-strip {
+    margin-top: 10px;
+    background: #c8d0b8;
+    border-radius: 8px;
+    padding: 9px 11px;
+    border: 2px solid #9da68e;
+    box-shadow: inset 0 2px 6px rgba(32, 42, 24, 0.25);
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.38;
+    color: #1e2818;
+    flex-shrink: 0;
+  }
+
+  /* 控制区 */
+  .controls {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* 推子滑轨区域 */
+  .slider-panel {
+    background: #dcd8ce;
+    border-radius: 12px;
+    padding: 10px 12px 12px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.16), 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .slider-tip {
+    font-size: 12px;
+    font-weight: 800;
+    color: #4b4942;
+  }
+
+  .fine-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .fine-btn {
+    border: none;
+    background: #efede7;
+    color: #222;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+    box-shadow: 0 2px 0 #b5b1a5;
+    cursor: pointer;
+  }
+  .fine-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .track-wrap {
+    position: relative;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  .track-groove {
+    width: 100%;
+    height: 12px;
+    background: #2b2e2c;
+    border-radius: 6px;
+    position: relative;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.65);
+    overflow: hidden;
+  }
+
+  .track-fill {
+    height: 100%;
+    width: 16%;
+    background: linear-gradient(90deg, #39ff88 0%, #ffe14d 55%, #ff3b30 100%);
+    border-radius: 6px;
+  }
+
+  /* 物理金属推子滑块 */
+  .fader-thumb {
+    position: absolute;
+    top: 50%;
+    left: 16%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 44px;
+    background: linear-gradient(180deg, #ffffff 0%, #e1ded6 48%, #c9c5ba 52%, #efede7 100%);
+    border-radius: 7px;
+    border: 1.5px solid #8a867c;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.32), inset 0 1px 0 #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    pointer-events: none;
+  }
+
+  .fader-thumb::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    background: #9c988d;
+    border-radius: 1px;
+    box-shadow: 0 6px 0 #9c988d;
+    position: absolute;
+    top: 12px;
+  }
+
+  .fader-line {
+    width: 22px;
+    height: 3px;
+    background: #ff5522;
+    border-radius: 2px;
+    z-index: 2;
+  }
+
+  .fader-thumb.grabbing {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 7px 14px rgba(0,0,0,0.4), inset 0 1px 0 #fff;
+  }
+
+  /* 刻度标尺 */
+  .ticks {
+    position: relative;
+    height: 20px;
+    margin-top: 2px;
+  }
+
+  .tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #5b5951;
+    font-variant-numeric: tabular-nums;
+  }
+  .tick::before {
+    content: "";
+    width: 2px;
+    height: 5px;
+    background: #8a877d;
+    margin-bottom: 2px;
+  }
+  .tick.hot {
+    color: #c9380d;
+  }
+  .tick.hot::before {
+    background: #ff5522;
+    height: 7px;
+  }
+
+  /* 快捷频道硬按键 */
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+
+  .preset-btn {
+    border: none;
+    background: #f2f0ea;
+    border-radius: 9px;
+    padding: 8px 2px;
+    box-shadow: 0 4px 0 #b7b3a7, 0 5px 8px rgba(0,0,0,0.12), inset 0 1px 0 #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.06s, box-shadow 0.06s, background 0.12s;
+  }
+  .preset-btn:active, .preset-btn.active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #b7b3a7, inset 0 1px 3px rgba(0,0,0,0.12);
+  }
+  .preset-btn.active {
+    background: #232624;
+  }
+
+  .preset-p {
+    font-size: 14px;
+    font-weight: 900;
+    color: #1f211f;
+  }
+  .preset-t {
+    font-size: 10px;
+    font-weight: 700;
+    color: #706d64;
+  }
+  .preset-btn.active .preset-p {
+    color: var(--accent);
+  }
+  .preset-btn.active .preset-t {
+    color: #d0d4d1;
+  }
+
+  /* 底部大号打印鉴定单按钮 */
+  .print-btn {
+    border: none;
+    width: 100%;
+    background: linear-gradient(180deg, #ff693b 0%, var(--btn-orange) 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    box-shadow: 0 5px 0 var(--btn-orange-dark), 0 8px 16px rgba(201, 56, 13, 0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.07s, box-shadow 0.07s;
+  }
+  .print-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--btn-orange-dark);
+  }
+
+  /* 结果页：热敏鉴定小票遮罩 */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 14, 13, 0.86);
+    backdrop-filter: blur(4px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px;
+    z-index: 50;
+  }
+  .modal.show {
+    display: flex;
+  }
+
+  .receipt-slot {
+    width: 100%;
+    max-width: 348px;
+    height: 10px;
+    background: #0d0f0e;
+    border-radius: 5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    margin-bottom: -4px;
+    z-index: 2;
+  }
+
+  .receipt {
+    width: 100%;
+    max-width: 332px;
+    background: #faf7ef;
+    color: #1c1d1b;
+    padding: 20px 18px 22px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    animation: printSlide 0.42s cubic-bezier(0.2, 0.9, 0.25, 1);
+    overflow: hidden;
+  }
+
+  @keyframes printSlide {
+    0% { transform: translateY(-90px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  /* 小票底部锯齿 */
+  .receipt::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    background:
+      linear-gradient(-45deg, #161817 4px, transparent 0),
+      linear-gradient(45deg, #161817 4px, transparent 0);
+    background-size: 12px 8px;
+    background-repeat: repeat-x;
+  }
+
+  .r-head {
+    text-align: center;
+    border-bottom: 2px dashed #bdb8ac;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .r-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .r-meta {
+    font-size: 11px;
+    color: #6d6a61;
+    margin-top: 3px;
+  }
+
+  .r-rank-box {
+    text-align: center;
+    position: relative;
+    padding: 8px 0 12px;
+  }
+
+  .r-price-tag {
+    display: inline-block;
+    background: #1c1d1b;
+    color: #faf7ef;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+
+  .r-rank {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #111;
+    letter-spacing: 1px;
+  }
+
+  /* 橡皮印章 */
+  .r-stamp {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    transform: rotate(14deg);
+    border: 2.5px solid #d62828;
+    color: #d62828;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 6px;
+    border-radius: 5px;
+    opacity: 0.88;
+    letter-spacing: 1px;
+    box-shadow: inset 0 0 0 1px rgba(214, 40, 40, 0.35);
+    pointer-events: none;
+  }
+  .r-stamp.good {
+    border-color: #137a43;
+    color: #137a43;
+    box-shadow: inset 0 0 0 1px rgba(19, 122, 67, 0.35);
+  }
+
+  .r-rows {
+    border-top: 1.5px dashed #bdb8ac;
+    border-bottom: 1.5px dashed #bdb8ac;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .r-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .r-row span:first-child {
+    color: #605d54;
+    font-weight: 700;
+  }
+
+  .r-row span:last-child {
+    font-weight: 900;
+    color: #141514;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .r-row.highlight span:last-child {
+    font-size: 16px;
+    color: #d62828;
+  }
+  .r-row.highlight.good span:last-child {
+    color: #137a43;
+  }
+
+  /* 等价8元块点阵图 */
+  .r-blocks-wrap {
+    margin: 11px 0;
+    background: #efece2;
+    border-radius: 7px;
+    padding: 8px 9px;
+  }
+  .r-blocks-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #5b584f;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .r-blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: center;
+  }
+  .r-chip {
+    height: 14px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: #1f2421;
+    color: #39ff88;
+    font-size: 9px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .r-chip.part {
+    background: #77746a;
+    color: #fff;
+  }
+  .r-chip.zero {
+    background: transparent;
+    border: 1.5px dashed #137a43;
+    color: #137a43;
+    padding: 0 8px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  /* 损人金句框 */
+  .r-roast {
+    background: #1b1d1b;
+    color: #faf7ef;
+    padding: 11px 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.45;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .r-foot {
+    text-align: center;
+    font-size: 10px;
+    color: #858176;
+    font-weight: 700;
+    padding-bottom: 4px;
+  }
+
+  .modal-close {
+    margin-top: 16px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 28px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .modal-close:active {
+    background: rgba(255,255,255,0.25);
+  }
+</style>
+</head>
+<body>
+
+<main class="device">
+  <header class="top-bar">
+    <div class="brand-box">
+      <span class="led-dot" id="ledDot"></span>
+      <span class="device-title">手机月租排位器</span>
+      <span class="device-sub">八元本位制</span>
+    </div>
+    <button class="sound-btn" id="soundBtn" type="button">声音 开</button>
+  </header>
+
+  <section class="screen-bezel">
+    <div class="screen" id="screen">
+      <canvas id="simCanvas"></canvas>
+      <div class="alarm-border"></div>
+
+      <div class="screen-top">
+        <div class="price-wrap">
+          <span class="price-num" id="priceNum">8</span>
+          <span class="price-unit">元/月</span>
+        </div>
+        <div class="badge-pill" id="badgePill">低端之王</div>
+      </div>
+
+      <div class="screen-center">
+        <div class="rank-label">当前段位</div>
+        <div class="rank-name" id="rankName">8元低端王</div>
+        <div class="rank-eq-hero" id="eqHero">等于 <strong>1</strong> 个 8元套餐</div>
+      </div>
+
+      <div class="screen-stats">
+        <div class="stat-cell">
+          <div class="stat-k">每天花钱</div>
+          <div class="stat-v" id="statDay">0.26元</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">一年总计</div>
+          <div class="stat-v" id="statYear">96元</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-k">够8元党用</div>
+          <div class="stat-v" id="statSpan">1个月</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="roast-strip" id="roastStrip">
+    推销电话嘴里的低端客户，一天两毛六，钱包笑出声
+  </div>
+
+  <section class="controls">
+    <div class="slider-panel">
+      <div class="slider-head">
+        <span class="slider-tip">左右拖推子 · 选你的月租（0~500元）</span>
+        <div class="fine-btns">
+          <button class="fine-btn" id="minusBtn" type="button">-1元</button>
+          <button class="fine-btn" id="plusBtn" type="button">+1元</button>
+        </div>
+      </div>
+
+      <div class="track-wrap" id="trackWrap">
+        <div class="track-groove">
+          <div class="track-fill" id="trackFill"></div>
+        </div>
+        <div class="fader-thumb" id="faderThumb">
+          <div class="fader-line"></div>
+        </div>
+      </div>
+
+      <div class="ticks" id="ticks"></div>
+    </div>
+
+    <div class="preset-row" id="presetRow">
+      <button class="preset-btn" data-val="0" type="button">
+        <span class="preset-p">0元</span>
+        <span class="preset-t">真神</span>
+      </button>
+      <button class="preset-btn active" data-val="8" type="button">
+        <span class="preset-p">8元</span>
+        <span class="preset-t">低端王</span>
+      </button>
+      <button class="preset-btn" data-val="39" type="button">
+        <span class="preset-p">39元</span>
+        <span class="preset-t">普通人</span>
+      </button>
+      <button class="preset-btn" data-val="199" type="button">
+        <span class="preset-p">199元</span>
+        <span class="preset-t">冤大头</span>
+      </button>
+      <button class="preset-btn" data-val="500" type="button">
+        <span class="preset-p">500元</span>
+        <span class="preset-t">慈善家</span>
+      </button>
+    </div>
+
+    <button class="print-btn" id="printBtn" type="button">
+      打印排位鉴定单（适合截图）
+    </button>
+  </section>
+</main>
+
+<!-- 热敏鉴定单弹窗 -->
+<div class="modal" id="modal">
+  <div class="receipt-slot"></div>
+  <div class="receipt" id="receipt">
+    <div class="r-head">
+      <div class="r-title">手机月租排位鉴定单</div>
+      <div class="r-meta">换算基准：8元套餐 = 1单位 · 全年365天折算</div>
+    </div>
+
+    <div class="r-rank-box">
+      <div class="r-price-tag" id="rPriceTag">实报月租：8元 / 月</div>
+      <div class="r-rank" id="rRank">8元低端王</div>
+      <div class="r-stamp" id="rStamp">低端之王</div>
+    </div>
+
+    <div class="r-rows">
+      <div class="r-row highlight" id="rEqRow">
+        <span>折合8元套餐</span>
+        <span id="rEq">1 个</span>
+      </div>
+      <div class="r-row">
+        <span>每天平均话费</span>
+        <span id="rDay">0.26 元/天</span>
+      </div>
+      <div class="r-row">
+        <span>一年累计话费</span>
+        <span id="rYear">96 元/年</span>
+      </div>
+      <div class="r-row">
+        <span>你1个月顶8元党用</span>
+        <span id="rSpan">1 个月</span>
+      </div>
+    </div>
+
+    <div class="r-blocks-wrap">
+      <div class="r-blocks-label">
+        <span>8元套餐实物换算</span>
+        <span id="rBlockCount">共 1 张</span>
+      </div>
+      <div class="r-blocks" id="rBlocks"></div>
+    </div>
+
+    <div class="r-roast" id="rRoast"></div>
+    <div class="r-foot">截屏甩群里比比谁更冤 · 娱乐换算别当真</div>
+  </div>
+  <button class="modal-close" id="closeModal" type="button">返回继续调</button>
+</div>
+
+<script>
+(() => {
+  // 分段非线性映射：让 0、8、39、99、199、500 都有顺手的操作区间
+  const ANCHORS = [
+    { t: 0,    p: 0 },
+    { t: 160,  p: 8 },
+    { t: 360,  p: 39 },
+    { t: 580,  p: 99 },
+    { t: 800,  p: 199 },
+    { t: 1000, p: 500 }
+  ];
+  const SNAP_VALUES = [0, 8, 39, 99, 199, 500];
+
+  function sliderToPrice(t) {
+    t = Math.max(0, Math.min(1000, t));
+    for (let i = 0; i < ANCHORS.length - 1; i++) {
+      const a = ANCHORS[i], b = ANCHORS[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const ratio = (t - a.t) / (b.t - a.t);
+        return Math.round(a.p + ratio * (b.p - a.p));
+      }
+    }
+    return 500;
+  }
+
+  function priceToSlider(p) {
+    p = Math.max(0, Math.min(500, p));
+    for (let i = 0; i < ANCHORS.length - 1; i++) {
+      const a = ANCHORS[i], b = ANCHORS[i + 1];
+      if (p >= a.p && p <= b.p) {
+        const ratio = (p - a.p) / (b.p - a.p);
+        return a.t + ratio * (b.t - a.t);
+      }
+    }
+    return 1000;
+  }
+
+  // 段位规则
+  function getTier(p) {
+    if (p === 0) return {
+      id: 0,
+      name: '0元真神',
+      stamp: '白嫖圣体',
+      color: '#52e5ff',
+      danger: false,
+      good: true,
+      roast: '一毛钱不交，全靠蹭无线网活到今天，推销员连你号码都打不进'
+    };
+    if (p <= 7) return {
+      id: 1,
+      name: '绝版保号怪',
+      stamp: '狠人中的狠人',
+      color: '#4dffb5',
+      danger: false,
+      good: true,
+      roast: '比8元低端王还能抠，机房系统看你账单一眼都想给你倒贴两块'
+    };
+    if (p === 8) return {
+      id: 2,
+      name: '8元低端王',
+      stamp: '低端之王',
+      color: '#39ff88',
+      danger: false,
+      good: true,
+      roast: '推销电话嘴里的低端客户，一天两毛六，把月租直接干穿地板'
+    };
+    if (p <= 19) return {
+      id: 3,
+      name: '省钱预备役',
+      stamp: '精打细算',
+      color: '#99ff55',
+      danger: false,
+      good: true,
+      roast: '差一步封神低端王，比8块多交的这点钱，正好够每月多喝两瓶水'
+    };
+    if (p <= 49) return {
+      id: 4,
+      name: '39元普通人',
+      stamp: '标准路人',
+      color: '#ffe14d',
+      danger: false,
+      good: false,
+      roast: '不坑也不省，平平无奇老实人，客服懒得骂你也懒得捧你'
+    };
+    if (p <= 98) return {
+      id: 5,
+      name: '温水小冤种',
+      stamp: '半熟肥羊',
+      color: '#ffb02e',
+      danger: false,
+      good: false,
+      roast: '看着没破百挺温和，多交的钱其实够给全寝室每人办张8元卡'
+    };
+    if (p <= 158) return {
+      id: 6,
+      name: '高阶大冤种',
+      stamp: '优质客户',
+      color: '#ff7828',
+      danger: true,
+      good: false,
+      roast: '月租破百流量却常年用不完，还不肯降档，推销电话最爱这种好人'
+    };
+    if (p <= 249) return {
+      id: 7,
+      name: '顶级冤大头',
+      stamp: '特级冤大头',
+      color: '#ff334b',
+      danger: true,
+      good: false,
+      roast: '月月流量剩一大半，客服嫌8块低端，全靠你一人养活整个推销部门'
+    };
+    if (p <= 399) return {
+      id: 8,
+      name: '人形提款机',
+      stamp: '基站大股东',
+      color: '#ff1f6d',
+      danger: true,
+      good: false,
+      roast: '你交一个月话费顶低端王用好几年，方圆五里信号满格全靠你众筹'
+    };
+    return {
+      id: 9,
+      name: '通讯慈善家',
+      stamp: '活体金矿',
+      color: '#ff2e93',
+      danger: true,
+      good: false,
+      roast: '推销员看见你的账单直接起立鼓掌，建议给你家楼顶单独拉根专线'
+    };
+  }
+
+  // 精确换算文案
+  function formatEq(p) {
+    if (p === 0) return '0';
+    if (p % 8 === 0) return String(p / 8);
+    return (p / 8).toFixed(2);
+  }
+
+  function formatSpan(p) {
+    if (p === 0) return '不用交钱';
+    const months = p / 8;
+    if (months < 1) {
+      const days = Math.max(1, Math.round(months * 30.4));
+      return '约' + days + '天';
+    }
+    if (months < 12) {
+      const mStr = Number.isInteger(months) ? months : months.toFixed(1).replace(/\.0$/, '');
+      return mStr + '个月';
+    }
+    let y = Math.floor(months / 12);
+    let rem = Math.round(months - y * 12);
+    if (rem === 12) { y += 1; rem = 0; }
+    return rem > 0 ? `${y}年${rem}个月` : `${y}年整`;
+  }
+
+  // 简易 Web Audio 合成机械手感音效
+  let audioCtx = null;
+  let soundOn = true;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playTick(pitch = 620, vol = 0.05) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.025);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  }
+
+  function playTierChange(danger) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = danger ? 'sawtooth' : 'square';
+    if (danger) {
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(150, now + 0.12);
+    } else {
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.setValueAtTime(760, now + 0.05);
+    }
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  function playPrintSound() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (let i = 0; i < 6; i++) {
+      const t = now + i * 0.045;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(240 + (i % 2) * 70, t);
+      gain.gain.setValueAtTime(0.035, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.04);
+    }
+  }
+
+  // DOM 引用
+  const root = document.documentElement;
+  const screenEl = document.getElementById('screen');
+  const priceNumEl = document.getElementById('priceNum');
+  const badgePillEl = document.getElementById('badgePill');
+  const rankNameEl = document.getElementById('rankName');
+  const eqHeroEl = document.getElementById('eqHero');
+  const statDayEl = document.getElementById('statDay');
+  const statYearEl = document.getElementById('statYear');
+  const statSpanEl = document.getElementById('statSpan');
+  const roastStripEl = document.getElementById('roastStrip');
+  const trackWrap = document.getElementById('trackWrap');
+  const trackFill = document.getElementById('trackFill');
+  const faderThumb = document.getElementById('faderThumb');
+  const ticksEl = document.getElementById('ticks');
+  const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+  const soundBtn = document.getElementById('soundBtn');
+  const minusBtn = document.getElementById('minusBtn');
+  const plusBtn = document.getElementById('plusBtn');
+  const printBtn = document.getElementById('printBtn');
+  const modal = document.getElementById('modal');
+  const closeModal = document.getElementById('closeModal');
+
+  // 渲染刻度尺
+  ANCHORS.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'tick' + (a.p === 8 || a.p === 199 ? ' hot' : '');
+    div.style.left = (a.t / 10) + '%';
+    div.textContent = a.p;
+    ticksEl.appendChild(div);
+  });
+
+  // Canvas 物理堆叠「8元卡」芯片动画
+  const canvas = document.getElementById('simCanvas');
+  const ctx2d = canvas.getContext('2d');
+  let cw = 300, ch = 260, dpr = 1;
+  let blocks = [];
+  let flyingOut = [];
+  let currentColor = '#39ff88';
+  let currentPrice = 8;
+  let lastTierId = -1;
+  let pulsePhase = 0;
+
+  function resizeCanvas() {
+    const rect = screenEl.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = rect.width;
+    ch = rect.height;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    relayoutTargets();
+  }
+
+  function getSlotPos(index, total) {
+    // 芯片从底部往上整齐码放，留出顶部和底部的边缘空间
+    const cols = total <= 10 ? 5 : (total <= 28 ? 7 : 9);
+    const gap = 5;
+    const padX = 12;
+    const availW = cw - padX * 2;
+    const w = Math.min(44, (availW - gap * (cols - 1)) / cols);
+    const h = Math.max(16, Math.min(24, w * 0.56));
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    const rowW = cols * w + (cols - 1) * gap;
+    const startX = (cw - rowW) / 2;
+    const x = startX + col * (w + gap);
+    const y = ch - 52 - h - row * (h + gap);
+    return { x, y, w, h };
+  }
+
+  function relayoutTargets() {
+    const total = blocks.length;
+    for (let i = 0; i < total; i++) {
+      const pos = getSlotPos(i, total);
+      blocks[i].tx = pos.x;
+      blocks[i].ty = pos.y;
+      blocks[i].w = pos.w;
+      blocks[i].h = pos.h;
+    }
+  }
+
+  function syncBlocks(price) {
+    const fullCount = Math.floor(price / 8);
+    const frac = (price % 8) / 8;
+    const targetCount = fullCount + (frac > 0 ? 1 : 0);
+
+    // 减少方块：多余的弹飞
+    while (blocks.length > targetCount) {
+      const popped = blocks.pop();
+      popped.vx = (Math.random() - 0.5) * 6;
+      popped.vy = -4 - Math.random() * 4;
+      popped.alpha = 1;
+      flyingOut.push(popped);
+    }
+
+    // 增加方块：从上方掉落
+    while (blocks.length < targetCount) {
+      const idx = blocks.length;
+      const pos = getSlotPos(idx, targetCount);
+      blocks.push({
+        x: pos.x + (Math.random() - 0.5) * 20,
+        y: -24 - Math.random() * 40,
+        vx: 0,
+        vy: 2 + Math.random() * 3,
+        tx: pos.x,
+        ty: pos.y,
+        w: pos.w,
+        h: pos.h,
+        frac: 1
+      });
+    }
+
+    // 更新最后一块的比例
+    for (let i = 0; i < blocks.length; i++) {
+      blocks[i].frac = (i === blocks.length - 1 && frac > 0) ? frac : 1;
+    }
+    relayoutTargets();
+  }
+
+  function drawChip(x, y, w, h, frac, color, alpha, isSingleKing) {
+    ctx2d.save();
+    ctx2d.globalAlpha = alpha;
+    const drawW = Math.max(8, w * frac);
+
+    // 8元单卡特效光晕
+    if (isSingleKing) {
+      ctx2d.shadowColor = color;
+      ctx2d.shadowBlur = 14;
+    }
+
+    // 切角卡片形状
+    const r = 3;
+    const cut = 4;
+    ctx2d.beginPath();
+    ctx2d.moveTo(x + r, y);
+    ctx2d.lineTo(x + drawW - cut, y);
+    ctx2d.lineTo(x + drawW, y + cut);
+    ctx2d.lineTo(x + drawW, y + h - r);
+    ctx2d.lineTo(x + drawW - r, y + h);
+    ctx2d.lineTo(x + r, y + h);
+    ctx2d.lineTo(x, y + h - r);
+    ctx2d.lineTo(x, y + r);
+    ctx2d.closePath();
+
+    ctx2d.fillStyle = frac < 1 ? 'rgba(255,255,255,0.12)' : 'rgba(22, 34, 28, 0.85)';
+    ctx2d.fill();
+    ctx2d.lineWidth = isSingleKing ? 1.8 : 1.1;
+    ctx2d.strokeStyle = color;
+    ctx2d.stroke();
+
+    // 芯片触点纹路或8元字样
+    if (drawW >= 18) {
+      ctx2d.fillStyle = color;
+      ctx2d.font = `900 ${Math.max(8, Math.min(11, h * 0.56))}px sans-serif`;
+      ctx2d.textAlign = 'center';
+      ctx2d.textBaseline = 'middle';
+      ctx2d.fillText(frac < 1 ? '零头' : '8元', x + drawW / 2, y + h / 2 + 0.5);
+    }
+    ctx2d.restore();
+  }
+
+  function animate() {
+    ctx2d.clearRect(0, 0, cw, ch);
+    pulsePhase += 0.04;
+
+    // 0元模式：绘制空荡荡的免费波纹
+    if (currentPrice === 0) {
+      ctx2d.save();
+      const cx = cw / 2;
+      const cy = ch / 2;
+      for (let i = 0; i < 3; i++) {
+        const rad = ((pulsePhase * 24 + i * 36) % 108) + 20;
+        const al = Math.max(0, 1 - rad / 128) * 0.25;
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx2d.strokeStyle = currentColor;
+        ctx2d.globalAlpha = al;
+        ctx2d.lineWidth = 1.5;
+        ctx2d.stroke();
+      }
+      ctx2d.restore();
+    }
+
+    // 8元单卡：居中展示一块放大发光神卡
+    const isSingleKing = (currentPrice === 8 && blocks.length === 1);
+
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (isSingleKing) {
+        const kw = 64, kh = 36;
+        const kx = (cw - kw) / 2;
+        const ky = ch - 94 + Math.sin(pulsePhase * 1.4) * 3;
+        b.x += (kx - b.x) * 0.2;
+        b.y += (ky - b.y) * 0.2;
+        drawChip(b.x, b.y, kw, kh, 1, currentColor, 0.9, true);
+      } else {
+        b.x += (b.tx - b.x) * 0.24;
+        b.vy += 0.85;
+        b.y += b.vy;
+        if (b.y >= b.ty) {
+          b.y = b.ty;
+          if (Math.abs(b.vy) > 2.2) {
+            b.vy = -b.vy * 0.28;
+          } else {
+            b.vy = 0;
+          }
+        }
+        const jiggle = currentPrice >= 199 ? (Math.sin(pulsePhase * 6 + i) * 0.7) : 0;
+        drawChip(b.x + jiggle, b.y, b.w, b.h, b.frac, currentColor, 0.55, false);
+      }
+    }
+
+    // 弹飞退场的卡片
+    for (let i = flyingOut.length - 1; i >= 0; i--) {
+      const f = flyingOut[i];
+      f.x += f.vx;
+      f.y += f.vy;
+      f.vy += 0.35;
+      f.alpha -= 0.06;
+      if (f.alpha <= 0) {
+        flyingOut.splice(i, 1);
+      } else {
+        drawChip(f.x, f.y, f.w, f.h, f.frac, currentColor, f.alpha * 0.55, false);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // 核心渲染更新
+  function updateUI(price, opts = {}) {
+    price = Math.max(0, Math.min(500, Math.round(price)));
+    const changed = (price !== currentPrice);
+    currentPrice = price;
+
+    const tier = getTier(price);
+    currentColor = tier.color;
+    root.style.setProperty('--accent', tier.color);
+    root.style.setProperty('--accent-dim', tier.color + '44');
+
+    // 更新滑块位置
+    const t = priceToSlider(price);
+    const pct = (t / 10) + '%';
+    trackFill.style.width = pct;
+    faderThumb.style.left = pct;
+
+    // 数值显示
+    priceNumEl.textContent = price;
+    badgePillEl.textContent = tier.stamp;
+    rankNameEl.textContent = tier.name;
+
+    const eqStr = formatEq(price);
+    if (price === 0) {
+      eqHeroEl.innerHTML = '等于 <strong>0</strong> 个 8元套餐（一毛不拔）';
+    } else if (price === 8) {
+      eqHeroEl.innerHTML = '正好 <strong>1</strong> 个 8元套餐（基准本尊）';
+    } else {
+      eqHeroEl.innerHTML = `等于 <strong>${eqStr}</strong> 个 8元套餐`;
+    }
+
+    const dayCost = (price * 12 / 365).toFixed(2);
+    statDayEl.textContent = dayCost + '元';
+    statYearEl.textContent = (price * 12) + '元';
+    statSpanEl.textContent = formatSpan(price);
+    roastStripEl.textContent = tier.roast;
+
+    screenEl.classList.toggle('danger', tier.danger);
+
+    // 快捷按钮高亮
+    presetBtns.forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.val) === price);
+    });
+
+    // 跨段位反馈动画与声音
+    if (tier.id !== lastTierId) {
+      if (lastTierId !== -1 && !opts.silent) {
+        rankNameEl.classList.remove('rank-pop');
+        void rankNameEl.offsetWidth;
+        rankNameEl.classList.add('rank-pop');
+        if (tier.danger) {
+          screenEl.classList.remove('shake');
+          void screenEl.offsetWidth;
+          screenEl.classList.add('shake');
+        }
+        playTierChange(tier.danger);
+        if (navigator.vibrate) navigator.vibrate(tier.danger ? 25 : 12);
+      }
+      lastTierId = tier.id;
+    } else if (changed && !opts.silent) {
+      playTick(360 + Math.min(500, price) * 0.9, 0.03);
+    }
+
+    syncBlocks(price);
+  }
+
+  // 滑块指针交互（含关键档位轻微磁吸）
+  let dragging = false;
+
+  function handlePointer(clientX) {
+    const rect = trackWrap.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const t = ratio * 1000;
+
+    // 关键档位轻微磁吸
+    for (let i = 0; i < SNAP_VALUES.length; i++) {
+      const sv = SNAP_VALUES[i];
+      const st = priceToSlider(sv);
+      if (Math.abs(t - st) < 13) {
+        updateUI(sv);
+        return;
+      }
+    }
+    updateUI(sliderToPrice(t));
+  }
+
+  trackWrap.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    faderThumb.classList.add('grabbing');
+    trackWrap.setPointerCapture(e.pointerId);
+    handlePointer(e.clientX);
+  });
+
+  trackWrap.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    handlePointer(e.clientX);
+  });
+
+  const endDrag = () => {
+    dragging = false;
+    faderThumb.classList.remove('grabbing');
+  };
+  trackWrap.addEventListener('pointerup', endDrag);
+  trackWrap.addEventListener('pointercancel', endDrag);
+
+  // 快捷按钮
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      playTick(760, 0.06);
+      updateUI(Number(btn.dataset.val));
+    });
+  });
+
+  // 精细加减 1 元（支持长按连发）
+  function bindStepBtn(btn, delta) {
+    let timer = null;
+    const step = () => {
+      updateUI(currentPrice + delta);
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      step();
+      timer = setInterval(step, 110);
+    });
+    const stop = () => {
+      if (timer) { clearInterval(timer); timer = null; }
+    };
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+  }
+  bindStepBtn(minusBtn, -1);
+  bindStepBtn(plusBtn, 1);
+
+  // 声音开关
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '声音 开' : '声音 关';
+    soundBtn.classList.toggle('off', !soundOn);
+    if (soundOn) playTick(700, 0.05);
+  });
+
+  // 打印鉴定单（适合截图的结果页）
+  printBtn.addEventListener('click', () => {
+    playPrintSound();
+    if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
+
+    const p = currentPrice;
+    const tier = getTier(p);
+    const eqStr = formatEq(p);
+    const dayCost = (p * 12 / 365).toFixed(2);
+
+    document.getElementById('rPriceTag').textContent = `实报月租：${p}元 / 月`;
+    document.getElementById('rRank').textContent = tier.name;
+
+    const rStamp = document.getElementById('rStamp');
+    rStamp.textContent = tier.stamp;
+    rStamp.className = 'r-stamp' + (tier.good ? ' good' : '');
+
+    const rEqRow = document.getElementById('rEqRow');
+    rEqRow.className = 'r-row highlight' + (tier.good ? ' good' : '');
+
+    document.getElementById('rEq').textContent = `${eqStr} 个`;
+    document.getElementById('rDay').textContent = `${dayCost} 元/天`;
+    document.getElementById('rYear').textContent = `${p * 12} 元/年`;
+    document.getElementById('rSpan').textContent = formatSpan(p);
+    document.getElementById('rRoast').textContent = tier.roast;
+
+    // 实物8元块阵列表达
+    const full = Math.floor(p / 8);
+    const rem = p % 8;
+    const rBlocks = document.getElementById('rBlocks');
+    rBlocks.innerHTML = '';
+
+    document.getElementById('rBlockCount').textContent = p === 0 ? '0 张' : `折合 ${eqStr} 张`;
+
+    if (p === 0) {
+      const el = document.createElement('span');
+      el.className = 'r-chip zero';
+      el.textContent = '空空如也 · 纯蹭网';
+      rBlocks.appendChild(el);
+    } else {
+      const showLimit = 36;
+      const drawFull = Math.min(full, showLimit);
+      for (let i = 0; i < drawFull; i++) {
+        const el = document.createElement('span');
+        el.className = 'r-chip';
+        el.textContent = '8元';
+        rBlocks.appendChild(el);
+      }
+      if (full > showLimit) {
+        const more = document.createElement('span');
+        more.className = 'r-chip part';
+        more.textContent = `+${full - showLimit}张`;
+        rBlocks.appendChild(more);
+      }
+      if (rem > 0) {
+        const part = document.createElement('span');
+        part.className = 'r-chip part';
+        part.textContent = `+${rem}元零头`;
+        rBlocks.appendChild(part);
+      }
+    }
+
+    // 触发小票吐纸动画
+    const receipt = document.getElementById('receipt');
+    receipt.style.animation = 'none';
+    void receipt.offsetWidth;
+    receipt.style.animation = '';
+    modal.classList.add('show');
+  });
+
+  closeModal.addEventListener('click', () => {
+    playTick(480, 0.04);
+    modal.classList.remove('show');
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('show');
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  updateUI(8, { silent: true });
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
